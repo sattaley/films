@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>On regarde quoi</title>
+<meta name="description" content="Choisis ton humeur, ton genre et ta durée : l'appli te propose un film avec son affiche et sa bande-annonce.">
+<meta name="theme-color" content="#0d3f27">
+<meta name="apple-mobile-web-app-title" content="Films">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500&display=swap">
+<style>
+:root{--bg:#04170d;--card:#ffffff17;--in:#ffffff14;--line:#ffffff1f;--ink:#fff;--soft:#c3d8ca;--lime:#d8ee35;--blue:#1c70d6;--sky:#8cc6ff;--org:#ff9a62;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 300px at 100% -40px,#b9d322 0,#5f9425 28%,#1d5a2f99 58%,#0000 100%) no-repeat,linear-gradient(#0d3f27,#072819 420px,#04170d 900px) no-repeat,var(--bg);color:var(--ink);font:400 16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;color-scheme:dark}
+h1,h2,h3,p{margin:0;font-weight:400}
+h1{font-size:clamp(32px,5vw,42px);line-height:1.08;font-weight:300;max-width:9.5em;text-wrap:balance}
+h2{font-size:20px}
+main{max-width:1000px;margin:auto;padding:22px max(16px,4vw) 120px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px}
+.view{display:grid;gap:14px}
+button,input,textarea{font:inherit;color:inherit}
+button,.btn{min-height:44px;border:0;border-radius:99px;padding:8px 18px;cursor:pointer;background:var(--in);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+button:disabled{opacity:.5;cursor:default}
+.main{background:var(--lime);color:#12240a;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button[aria-pressed=true]{background:#e9f5ec;color:#0b2c1b}
+.soft{color:var(--soft);font-size:15px}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+#hum{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*max(16px,4vw));padding:4px max(16px,4vw);scrollbar-width:none}
+#hum button{flex:none}#hum button[aria-pressed=false]{background:#0a3320b3}
+#ecran{padding:10px;display:grid;gap:4px}
+#scene{border-radius:16px;overflow:hidden}
+#scene svg{display:block;width:100%;height:auto}
+#scene a{display:block;position:relative;height:100%;color:#fff;text-decoration:none}
+#scene i{position:absolute;inset:0;margin:auto;width:68px;height:68px;border-radius:50%;background:#04170dd9;border:2px solid #fff}
+#scene i::after{content:"";position:absolute;inset:0;margin:auto;width:22px;height:26px;left:5px;background:var(--lime);clip-path:polygon(0 0,100% 50%,0 100%)}
+#scene span{position:absolute;left:10px;bottom:10px;padding:5px 14px;border-radius:99px;background:#04170dd9;font-size:15px}
+#scene{position:relative}#scene>button{display:block;position:relative;width:100%;height:100%;padding:0;border-radius:0;overflow:hidden}
+#scene iframe{display:block;width:100%;aspect-ratio:16/9;height:auto;border:0;background:#000}
+.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#scene .ph{object-position:50% 25%}
+#scene svg,#scene>button{aspect-ratio:16/9}
+#scene button:focus-visible,#scene a:focus-visible{outline-offset:-5px;border-radius:16px}
+#fiche{padding:10px 8px 6px;display:flex;flex-direction:column;gap:10px;min-height:236px}
+#fiche .t{font-size:clamp(28px,4.4vw,38px);line-height:1.1;overflow-wrap:break-word;text-wrap:balance}
+.fig{display:flex;align-items:center;gap:14px}
+.fig b{font-weight:300;font-size:32px;line-height:1;white-space:nowrap}
+.fig span{color:var(--soft);font-size:14px;line-height:1.35}
+#fiche .l{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.act{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:8px}
+.act button{min-height:54px;padding-inline:8px;white-space:nowrap}
+#plus{background:var(--blue)}#plus[aria-pressed=true]{background:#e9f5ec;color:#0b2c1b}
+#ecran{position:relative}#info{position:absolute;inset:18px 18px auto;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px;line-height:1.3;background:#062216;border:1px solid var(--line);border-radius:18px;padding:4px 14px;min-height:46px}#info:has(#msg:empty){display:none}
+#info button{background:none;text-decoration:underline;padding:8px}
+.fil h3{font-size:15px;color:var(--soft);margin:14px 0 8px}
+@media(min-width:680px){
+ #ecran{grid-template-columns:1.35fr 1fr;gap:14px;align-items:center}#fiche{padding:16px 10px}
+ .fil{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}.fil h2,.fil #nb{grid-column:1/-1}
+}
+</style>
+<section class="view" id="v-film">
+ <h1>On regarde quoi ce soir ?</h1>
+ <div id="hum" class="chips" role="group" aria-label="Ton humeur"></div>
+ <div id="ecran" class="card" aria-live="polite"><div id="info" role="status"><span id="msg"></span><button id="undo" hidden>Annuler</button></div><div id="scene"></div><div id="fiche"></div></div>
+ <div class="act">
+  <button id="autre" class="main">Un autre film</button>
+  <button id="plus" aria-pressed="false">À voir</button>
+  <button id="vu">Déjà vu</button>
+ </div>
+ <div class="card" id="cle" hidden>
+  <h2>Affiches et bandes-annonces</h2>
+  <p class="soft">Colle ta clé TMDB. Elle reste dans ce navigateur, elle n'est envoyée qu'à TMDB.</p>
+  <form><input id="k" type="password" aria-label="Clé TMDB" placeholder="Clé API ou jeton d'accès" autocomplete="off" autocapitalize="off" spellcheck="false">
+   <button class="main" id="kok">Activer</button></form>
+  <p id="err" role="alert"></p>
+  <details><summary style="font-size:16px">Où trouver la clé ? <span>+</span></summary><ol class="soft"><li>Crée un compte gratuit sur <a href="https://www.themoviedb.org/signup" target="_blank" rel="noopener">themoviedb.org</a>.</li><li>Ouvre <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">Paramètres, API</a> et demande une clé « Developer ».</li><li>Copie la clé et colle-la ici.</li></ol></details>
+ </div>
+ <div class="card fil">
+  <h2>Affiner</h2>
+  <div><h3>Genre</h3><div id="gen" class="chips" role="group" aria-label="Genre"></div></div>
+  <div><h3>Temps devant toi</h3><div id="dur" class="chips" role="group" aria-label="Durée"></div></div>
+  <p id="nb" class="soft" style="margin-top:14px"></p>
+ </div>
+</section>
+
+<style>
+input{width:100%;background:var(--in);border:1px solid #ffffff3d;border-radius:18px;padding:12px 16px;font-size:16px}
+::placeholder{color:#b4cabc}
+#cle form{display:grid;gap:10px;margin:14px 0 6px}#cle a,#credit a{color:var(--sky)}#cle ol{margin:10px 0 0;padding-left:1.3em}#cle li{margin-bottom:4px}
+#err{color:#ffc3a3}#credit img{display:block;height:16px;margin-bottom:10px}
+</style>
+
+<style>
+.row{display:grid;grid-template-columns:62px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.row small{display:block;color:var(--soft);font-size:14px}
+.row b{font-weight:500}
+.row button{padding-inline:14px;font-size:15px}
+.row .mini{position:relative;width:62px;height:86px;padding:0;border-radius:14px;overflow:hidden}.mini svg,.aff svg{width:100%;height:100%;display:block}
+#cgen{flex-wrap:nowrap;overflow-x:auto;margin:12px -18px 0;padding:4px 18px;scrollbar-width:none}#cgen button{flex:none}#cgen small{opacity:.75;font-size:14px}
+#cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:20px 12px;margin:16px 0 18px}
+.film{display:flex;flex-direction:column}.film .aff{position:relative;padding:0;border-radius:18px;overflow:hidden;aspect-ratio:2/3;width:100%}
+.film p{margin-top:8px;line-height:1.25}.film small{color:var(--soft);font-size:14px;margin:2px 0 8px}.film .tog{margin-top:auto;font-size:15px}
+.film .tog[aria-pressed=true]{background:var(--lime);color:#12240a}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.top span{color:var(--soft)}
+.big{font-size:44px;font-weight:300;line-height:1.1}
+#barre{display:flex;gap:3px;height:12px;margin:16px 0 12px}#barre i{border-radius:4px;min-width:6px}
+#leg{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px}#leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;list-style:none;font-size:20px}
+summary::-webkit-details-marker{display:none}summary span{color:var(--lime)}
+</style>
+<section class="view" id="v-liste" hidden>
+ <h1>Ma liste</h1>
+ <div class="card"><h2 class="soft">Temps passé devant tes films vus</h2><p class="big" id="tps">0 h</p><div id="barre" aria-hidden="true"></div><div id="leg" class="soft"></div></div>
+ <div class="card"><div class="top"><h2>À voir plus tard</h2><span id="nvoir"></span></div><div id="lvoir"></div></div>
+ <details class="card"><summary>Films déjà vus <span id="nvu">0</span></summary><div id="lvu"></div></details>
+ <div class="card" id="credit">
+  <h2>À propos</h2>
+  <p class="soft" id="etat" style="margin:6px 0 12px"></p><button id="chg"></button>
+  <div style="margin-top:18px"><img src="https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="TMDB" onerror="this.remove()"><p class="soft">This product uses the TMDB API but is not endorsed or certified by TMDB. Les affiches et les liens des bandes-annonces viennent de <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>.</p></div>
+ </div>
+</section>
+
+<section class="view" id="v-cat" hidden>
+ <h1>Catalogue</h1>
+ <div class="card">
+  <div class="top"><p class="soft"><label for="q">Marque ceux que tu as déjà vus, ils ne te seront plus proposés.</label></p><span id="ncat" style="flex:none"></span></div>
+  <input id="q" type="search" placeholder="Titre, réalisateur, genre, année" autocomplete="off">
+  <div id="cgen" class="chips" role="group" aria-label="Genre"></div>
+  <div id="cat"></div><button id="suite" style="width:100%;margin-bottom:14px">Voir plus de films</button>
+  <p class="soft">Durées approximatives, elles varient un peu selon les versions.</p>
+ </div>
+</section>
+</main>
+
+<style>
+nav{position:fixed;inset:auto 0 max(14px,env(safe-area-inset-bottom)) 0;margin:auto;width:max-content;max-width:calc(100% - 24px);display:flex;gap:6px;padding:6px;border-radius:99px;background:#164a30;border:1px solid #ffffff2e;box-shadow:0 8px 28px #0008}
+nav button{height:50px;min-width:50px;padding:0 13px}
+nav svg{width:23px;height:23px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav button span{display:none}
+nav button[aria-current=page]{background:#e9f5ec;color:#0b2c1b}
+nav button[aria-current=page] span{display:inline}
+@media(min-width:680px){nav button span{display:inline}}
+</style>
+<nav aria-label="Navigation">
+ <button data-v="film" aria-label="Film"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8Z"/></svg><span>Film</span></button>
+ <button data-v="liste" aria-label="Ma liste"><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4.500L6 20Z"/></svg><span>Ma liste</span></button>
+ <button data-v="cat" aria-label="Catalogue"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg><span>Catalogue</span></button>
+</nav>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const HUM={rire:'Rire',emu:'Être ému',refl:'Réfléchir',evad:"M'évader",adre:"De l'adrénaline",fris:'Frissonner'};
+const GEN={sf:'Science-fiction',dr:'Drame',th:'Thriller',ac:'Action',co:'Comédie',an:'Animation',ho:'Horreur',av:'Aventure'};
+const DUR={105:'Moins de 1 h 45',130:'Moins de 2 h 10',150:'Moins de 2 h 30'};
+
+// Le catalogue est dans films.json : t titre, y année, d minutes, r réalisation, g genres, h humeurs, p résumé, i dessin.
+let F=[];
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const key=f=>(norm(f.t).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+f.y).slice(0,120);
+const BY={};
+async function charge(){const x=await fetch('films.json');if(!x.ok)throw 0;F=await x.json();for(const f of F)BY[f.k=key(f)]=f}
+
+const R=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const SC={
+sf:['#141d4d',`<rect width="400" height="260" fill="#22307e"/>${R(34,i=>`<circle cx="${i*97%400}" cy="${i*53%190}" r="${1+i%3*.6}" fill="#fff"/>`)}<g transform="rotate(-16 285 105)" fill="none" stroke="#ffd9b8" stroke-width="7"><path d="M167 105a118 22 0 0 1 236 0"/><circle cx="285" cy="105" r="72" fill="#ff8f6b" stroke="none"/><path d="M285 33a72 72 0 0 1 0 144 90 90 0 0 0 0-144" fill="#c9533f" stroke="none"/><path d="M167 105a118 22 0 0 0 236 0"/></g><path d="M0 214Q110 172 230 212T400 200V260H0Z" fill="#141d4d"/><path d="M84 190v-34q9-20 18 0v34l8 12H76Z" fill="#fff"/><path d="M93 146q9 4 9 14v30l8 12H93Z" fill="#b9c3ee"/><circle cx="93" cy="164" r="4" fill="#22307e"/>`],
+dr:['#173746',`<rect width="400" height="260" fill="#3f7c93"/><rect x="0" y="150" width="400" height="110" fill="#2b5b6e"/>${R(9,i=>`<rect x="${i*48-8}" y="${92+i*37%52}" width="42" height="170" fill="${i%2?'#234b5b':'#2b5b6e'}"/>${R(6,j=>(i*j+i)%3?'':`<rect x="${i*48+(j%2?16:2)}" y="${156+(j>>1)*22}" width="8" height="11" fill="#ffd98a"/>`)}`)}${R(40,i=>`<path d="M${i*71%410} ${i*43%200}l-5 20" stroke="#c9e6ee" stroke-width="2" opacity=".6"/>`)}<path d="M0 232H400V260H0Z" fill="#173746"/><path d="M168 172a36 32 0 0 1 72 0Z" fill="#e2434f"/><path d="M204 140a36 32 0 0 1 36 32H216q0-20-12-32" fill="#b02b3b"/><path d="M203 172v22" stroke="#173746" stroke-width="3"/><circle cx="196" cy="184" r="8" fill="#f0c7a6"/><path d="M182 236v-28q0-14 14-14t14 14v28Z" fill="#10242e"/>`],
+co:['#6b2413',`<rect width="400" height="260" fill="#ffc23d"/>${R(12,i=>`<path d="M200 260L${i*70-190} 0h36Z" fill="#ffd674"/>`)}<path d="M150 260v-88h100v88Z" fill="#fff"/>${R(4,i=>`<path d="M${156+i*25} 172h13v88h-13Z" fill="#e2434f"/>`)}<path d="M224 172h26v88h-26Z" fill="#000" opacity=".12"/>${R(13,i=>`<circle cx="${148+i*47%104}" cy="${166-i*29%46}" r="15" fill="${i%3?'#fff3cf':'#ffe39a'}"/>`)}<circle cx="96" cy="92" r="13" fill="#fff3cf"/><circle cx="306" cy="70" r="14" fill="#fff3cf"/><circle cx="286" cy="128" r="10" fill="#ffe39a"/><path d="M0 246H400V260H0Z" fill="#6b2413"/>`],
+th:['#1e2129',`<rect width="400" height="260" fill="#414856"/>${R(7,i=>`<rect x="${i*62-14}" y="${20+i*41%60}" width="52" height="240" fill="${i%2?'#363c49':'#3a414e'}"/>`)}<path d="M264 62L170 236H372Z" fill="#f6e8a6" opacity=".85"/><path d="M0 226H400V260H0Z" fill="#1e2129"/><ellipse cx="271" cy="236" rx="104" ry="13" fill="#f6e8a6"/><path d="M322 236V58q0-14-14-14H276" stroke="#12141a" stroke-width="7" fill="none"/><path d="M248 62q2-20 18-20t18 20Z" fill="#12141a"/><path d="M212 238l6-50q-10-34 12-38 22 4 12 38l8 50h-9l-6-34-8 34Z" fill="#12141a"/><circle cx="230" cy="140" r="10" fill="#12141a"/><path d="M213 136h34l-7-4q-2-13-10-13t-10 13Z" fill="#12141a"/><path d="M216 242L96 256H140L238 242Z" fill="#12141a" opacity=".6"/>`],
+ac:['#54150c',`<rect width="400" height="260" fill="#f0602f"/><circle cx="200" cy="128" r="72" fill="#ffd15c"/><path d="M0 150l54-40 44 30 50-22 40 32H400V260H0Z" fill="#b5361c"/><path d="M236 150l46-48 50 34 30-18 38 32Z" fill="#93260f"/><path d="M0 150H400V260H0Z" fill="#7a2010"/><path d="M186 150h28L340 260H60Z" fill="#33201f"/>${R(4,i=>`<path d="M${199-i*1.4} ${156+i*i*9}h${2+i*2.8}l1 ${7+i*6}h${-4-i*2.8}Z" fill="#ffe7b0"/>`)}<path d="M212 232v-16l12-5 10-17h42l12 17 12 5v16Z" fill="#e8f0f4"/><path d="M238 199h34l8 13h-50Z" fill="#33201f"/><path d="M212 224h88v10h-88Z" fill="#a9bac4"/><path d="M216 217h14v6h-14ZM282 217h14v6h-14Z" fill="#ff3b3b"/><path d="M217 234h15v11h-15ZM280 234h15v11h-15Z" fill="#140c0c"/>`],
+an:['#0f4038',`<rect width="400" height="260" fill="#8fdcea"/><circle cx="318" cy="62" r="30" fill="#fff3b0"/><path d="M40 78q4-22 26-18 14-20 34-2 24-4 24 20ZM196 52q3-14 18-12 10-13 24 0 16-2 16 12Z" fill="#fff"/><path d="M0 176Q90 110 190 168T400 140V260H0Z" fill="#6cc9a4"/><path d="M0 214Q120 156 240 204T400 186V260H0Z" fill="#35987a"/><path d="M0 244Q160 212 400 240V260H0Z" fill="#0f4038"/><path d="M128 188v-40h50v40Z" fill="#fff7e2"/><path d="M160 148h18v40h-18Z" fill="#e6d3ae"/><path d="M120 150l33-32 33 32Z" fill="#e2434f"/><path d="M146 188v-20h13v20Z" fill="#7a3b26"/><path d="M286 206v-44" stroke="#5a3a24" stroke-width="7"/><circle cx="286" cy="146" r="28" fill="#1f7a5f"/><circle cx="277" cy="138" r="15" fill="#35987a"/>`],
+ho:['#1c1130',`<rect width="400" height="260" fill="#4b3570"/><circle cx="262" cy="92" r="62" fill="#efe6c8"/><circle cx="280" cy="78" r="10" fill="#d8cda8"/><circle cx="244" cy="112" r="14" fill="#d8cda8"/><path d="M0 214Q200 158 400 214V260H0Z" fill="#1c1130"/><path d="M176 194v-66h22V88l22-30 22 30v40h34v66Z" fill="#120a20"/><path d="M168 130l28-26 6 26ZM236 130l26-28 24 28Z" fill="#120a20"/><path d="M212 98h15v20h-15ZM186 144h14v20h-14ZM248 144h14v20h-14Z" fill="#ff9d4d"/><path d="M70 226q8-60-4-92m2 40q-22-14-34-40m38 58q18-20 34-34m-38-24q8-18 2-36" stroke="#120a20" stroke-width="8" fill="none" stroke-linecap="round"/>${R(4,i=>`<path d="M${110+i*52} ${40+i*31%50}q8-9 13 0 5-9 13 0-8-1-13 6-5-7-13-6" fill="#120a20"/>`)}`],
+av:['#4d2412',`<rect width="400" height="260" fill="#ffd08a"/><circle cx="104" cy="82" r="32" fill="#fff4d2"/><path d="M0 190l80-74 56 48 70-92 74 88 50-50 70 74V260H0Z" fill="#e8955a"/><path d="M206 72l-26 34 18-6 12 12 10-14 16 8Z" fill="#fff4d2"/><path d="M206 72l74 88 26 40H214Z" fill="#c9713f"/><path d="M0 214l100-42 90 34 100-44 110 46V260H0Z" fill="#a34a26"/><path d="M0 238Q150 208 400 236V260H0Z" fill="#4d2412"/><path d="M118 226l4-28q-4-18 10-20 12 2 9 20l6 28h-8l-6-20-7 20Z" fill="#2c130a"/><circle cx="132" cy="170" r="8" fill="#2c130a"/><path d="M117 180h11v20h-11Z" fill="#e2434f"/><path d="M148 170v56" stroke="#2c130a" stroke-width="3"/>`]};
+
+// Illustrations : une scène par thème, déclinée en trois palettes et deux orientations.
+// @0 à @4 du plus sombre au plus clair, @L lumière, @B et @O accents, @W blanc.
+const PAL=[
+ {0:'#04150c',1:'#0a3422',2:'#145438',3:'#2a7a4c',4:'#74ab42',L:'#d8ee35',B:'#3f9bf7',O:'#ff9a62',W:'#fbffe8'},
+ {0:'#04131d',1:'#09304a',2:'#115277',3:'#2379a8',4:'#63afd6',L:'#d8ee35',B:'#ff9a62',O:'#ffd36b',W:'#f3fbff'},
+ {0:'#1d0f08',1:'#4b2413',2:'#87401d',3:'#c4632f',4:'#f0975a',L:'#ffe07a',B:'#3f9bf7',O:'#d8ee35',W:'#fff8ea'}];
+const bg=(a,b)=>`<rect width="400" height="260" fill="@${a}"/>`+(b||'');
+const stars=(n,h)=>R(n,i=>`<circle cx="${i*97%400}" cy="${i*53%h}" r="${1+i%3*.6}" fill="@W"/>`);
+const win=(x,y,c,l,dx,dy,w,h,m)=>R(c*l,i=>i*7%m?`<rect x="${x+i%c*dx}" y="${y+(i/c|0)*dy}" width="${w}" height="${h}" fill="@O"/>`:'');
+const man=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="@${c}"><circle cy="-50" r="7"/><path d="M-9 -22v-14q0-6 9-6t9 6v14l-3 0 1 22h-6l-1-17-1 17h-6l1-22Z"/></g>`;
+const ART={
+popcorn:bg(2)+`${R(12,i=>`<path d="M200 270L${i*70-190}-10h36Z" fill="@3"/>`)}${R(15,i=>`<circle cx="${146+i*43%110}" cy="${136-i*31%52}" r="17" fill="@${i%3?'W':'L'}"/><circle cx="${151+i*43%110}" cy="${141-i*31%52}" r="6" fill="@${i%3?'L':'O'}"/>`)}<path d="M132 134H268L250 246H150Z" fill="@W"/>${R(4,i=>`<path d="M${132+i*39} 134h20l${3-i*5} 112h-15Z" fill="@B"/>`)}<circle cx="88" cy="86" r="15" fill="@W"/><circle cx="92" cy="90" r="5" fill="@L"/><circle cx="314" cy="70" r="16" fill="@L"/><circle cx="310" cy="75" r="5" fill="@O"/><circle cx="318" cy="150" r="12" fill="@W"/><path d="M0 240H400V260H0Z" fill="@0"/>`,
+desert:bg(3)+`<circle cx="290" cy="74" r="40" fill="@L"/><circle cx="236" cy="42" r="11" fill="@W"/><path d="M0 150Q90 104 190 146T400 122V260H0Z" fill="@4"/><path d="M0 188Q120 128 236 186T400 168V260H0Z" fill="@2"/><path d="M118 156Q190 156 236 186T330 184L300 260H60Q150 210 118 156" fill="@1"/><path d="M0 236Q170 190 400 232V260H0Z" fill="@0"/>${man(150,216,.75,'0')}${man(176,214,.7,'0')}${man(200,213,.62,'0')}`,
+train:bg(2)+`<circle cx="92" cy="66" r="28" fill="@L"/><path d="M0 172l70-60 60 44 80-84 90 88 46-34 54 46V260H0Z" fill="@3"/><path d="M0 206H400V260H0Z" fill="@1"/><path d="M0 224H400v5H0Z" fill="@4"/>${R(14,i=>`<path d="M${i*30} 229h14v7h-14Z" fill="@0"/>`)}<path d="M0 156H262q58 4 84 50 4 14-12 14H0Z" fill="@W"/><path d="M0 200H342q8 20-8 20H0Z" fill="@B"/><path d="M262 166q38 2 58 28h-58Z" fill="@0"/>${R(6,i=>`<rect x="${8+i*41}" y="168" width="30" height="20" rx="4" fill="@1"/>`)}`,
+prison:bg(1)+`<path d="M140 40h120v92H140Z" fill="@4"/><circle cx="222" cy="76" r="19" fill="@W"/><path d="M140 132L70 260H330L260 132Z" fill="@2"/>${R(5,i=>`<path d="M${152+i*21} 40h7v92h-7Z" fill="@0"/><path d="M${152+i*21} 132h7l${(i-2)*17+3} 128h-15Z" fill="@1"/>`)}<path d="M134 34h132v8H134ZM134 130h132v9H134Z" fill="@0"/>${man(200,246,1.35,'0')}`,
+mer:bg(2)+`<circle cx="278" cy="96" r="46" fill="@L"/><path d="M0 142H400V260H0Z" fill="@3"/>${R(5,i=>`<path d="M${278-44+i*7} ${150+i*13}h${88-i*14}v4h-${88-i*14}Z" fill="@L"/>`)}<path d="M168 60v116h-62Q112 104 168 60" fill="@W"/><path d="M174 78q50 44 46 98h-46Z" fill="@B"/><path d="M168 52h6v132h-6Z" fill="@0"/><path d="M92 184H240q-12 34-34 34H122q-22-4-30-34" fill="@0"/><path d="M0 214q25-14 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0V260H0Z" fill="@2"/><path d="M0 236q25-12 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0V260H0Z" fill="@1"/>`,
+foret:bg(3)+`<circle cx="210" cy="86" r="44" fill="@L"/>${R(9,i=>`<path d="M${i*50-4} 210l28-${100+i*29%40} 28 ${100+i*29%40}Z" fill="@2"/>`)}${R(5,i=>i==2?'':`<path d="M${i*92-26} 238l44-${168-i%2*24} 44 ${168-i%2*24}Z" fill="@1"/><path d="M${i*92+14} 232h9v28h-9Z" fill="@0"/>`)}<path d="M0 236Q200 212 400 236V260H0Z" fill="@0"/>${man(206,232,.9,'0')}<path d="M196 260q4-20 9-30h6q8 12 18 30Z" fill="@4"/>`,
+ring:bg(0)+`<path d="M120 0h40l70 200H20ZM240 0h40l100 200H170Z" fill="@2"/><path d="M40 176H360L400 236H0Z" fill="@W"/><path d="M0 236H400V260H0Z" fill="@B"/>${R(3,i=>`<path d="M36 ${100+i*24}H364v5H36Z" fill="@${i%2?'W':'O'}"/>`)}<path d="M28 88h14v98H28ZM358 88h14v98h-14Z" fill="@L"/><g transform="translate(22 0)">${man(144,216,1.7,'0')}<path d="M140 158l34-6" stroke="@0" stroke-width="10" stroke-linecap="round"/><circle cx="178" cy="150" r="10" fill="@O"/>${man(214,216,1.7,'1')}<path d="M216 158l-18-14" stroke="@1" stroke-width="10" stroke-linecap="round"/><circle cx="196" cy="140" r="10" fill="@B"/></g>`,
+stade:bg(1)+`${R(2,i=>`<path d="M${46+i*300} 30h8v120h-8Z" fill="@0"/><path d="M${24+i*300} 18h52v24h-52Z" fill="@W"/><path d="M${24+i*300} 42h52l${i?-120:160} 130h-52Z" fill="@2"/>`)}<path d="M0 132Q200 100 400 132V172H0Z" fill="@0"/>${R(60,i=>`<circle cx="${i*47%400}" cy="${132+i*13%32}" r="2.500" fill="@${'4LBW'[i%4]}"/>`)}<path d="M0 168H400V260H0Z" fill="@3"/>${R(5,i=>`<path d="M0 ${176+i*i*4+i*4}H400v${1.5+i*.6}H0Z" fill="@W"/>`)}<path d="M196 118h8v54h-8ZM152 112h96v7h-96ZM152 50h7v66h-7ZM241 50h7v66h-7Z" fill="@L"/><g transform="rotate(-28 270 78)"><ellipse cx="270" cy="78" rx="23" ry="13" fill="@O"/><path d="M260 77h20" stroke="@W" stroke-width="3"/></g>`,
+scene:bg(0)+`<path d="M70 0h30l110 210H-10ZM300 0h30l80 210H190Z" fill="@2"/><path d="M185 0h30l70 220H115Z" fill="@4"/><path d="M0 208H400V260H0Z" fill="@1"/><ellipse cx="200" cy="216" rx="92" ry="13" fill="@L"/><path d="M203 118l22 98M203 118v0" stroke="@0" stroke-width="5"/>${man(186,218,1.8,'0')}<path d="M186 150l22-34" stroke="@0" stroke-width="9" stroke-linecap="round"/><circle cx="206" cy="114" r="8" fill="@B"/>${R(12,i=>`<circle cx="${i*36+4}" cy="${246+i%2*5}" r="17" fill="@0"/>${i%3==1?`<path d="M${i*36+4} 250l8-46" stroke="@0" stroke-width="8" stroke-linecap="round"/>`:''}`)}`,
+ecran:bg(1)+`<path d="M0 212H400V260H0Z" fill="@0"/><path d="M92 36H308q10 0 10 10V170q0 10-10 10H92q-10 0-10-10V46q0-10 10-10" fill="@0"/><path d="M94 48H306V168H94Z" fill="@2"/>${R(9,i=>`<path d="M${106+i%3*12} ${58+i*12}h${34+i*37%70}v5h-${34+i*37%70}Z" fill="@${'L4BL'[i%4]}"/>`)}<circle cx="258" cy="108" r="30" fill="none" stroke="@O" stroke-width="6"/><circle cx="258" cy="108" r="10" fill="@L"/><path d="M184 180h32v26h-32ZM150 204H250v8H150Z" fill="@3"/><path d="M118 222H282l12 16H106Z" fill="@3"/>${R(3,i=>`<path d="M${124-i*3} ${225+i*4}h${152+i*6}" stroke="@0" stroke-width="1.500"/>`)}<path d="M318 212v-24h22v24Z" fill="@B"/><path d="M340 194q12 0 12 7t-12 7" stroke="@B" stroke-width="4" fill="none"/>`,
+chateau:bg(3)+`<circle cx="88" cy="64" r="27" fill="@W"/><path d="M0 190Q90 130 200 172T400 150V260H0Z" fill="@2"/><path d="M130 206v-96h140v96Z" fill="@1"/>${R(7,i=>`<path d="M${130+i*21} 98h13v14h-13Z" fill="@1"/>`)}${[[112,76,38],[250,76,38],[180,50,42]].map(([x,y,w])=>`<path d="M${x} ${y}h${w}v${206-y}h-${w}Z" fill="@0"/><path d="M${x-7} ${y}L${x+w/2} ${y-44}l${w/2+7} 44Z" fill="@B"/><path d="M${x+w/2-5} ${y+18}q5-9 10 0v14h-10Z" fill="@L"/>`).join('')}<path d="M186 206v-26q15-20 30 0v26Z" fill="@O"/><path d="M0 214Q200 178 400 214V260H0Z" fill="@0"/><path d="M188 204h26q-6 26 30 56H176q24-30 12-56" fill="@4"/>`,
+table:bg(1)+`<path d="M196 0h8v44h-8Z" fill="@0"/><path d="M200 70L70 184H330Z" fill="@2"/><path d="M152 72q8-34 48-34t48 34Z" fill="@O"/><path d="M40 184H360L392 260H8Z" fill="@W"/><path d="M40 184H360l5 12H35Z" fill="@4"/>${R(3,i=>`<ellipse cx="${104+i*96}" cy="222" rx="36" ry="11" fill="@3"/><ellipse cx="${104+i*96}" cy="220" rx="24" ry="6" fill="@W"/>`)}<path d="M172 216q0-30 28-30t28 30Z" fill="@4"/><circle cx="200" cy="184" r="5" fill="@0"/>${[142,262].map(x=>`<path d="M${x-10} 152h20q0 22-10 22t-10-22" fill="@B"/><path d="M${x-1.5} 172h3v24h-3ZM${x-9} 195h18v3h-18Z" fill="@0"/>`).join('')}`,
+avion:bg(3)+`<circle cx="318" cy="60" r="32" fill="@L"/>${[[60,196,1.3],[240,214,1.6],[330,150,.8],[90,70,.8]].map(([x,y,s])=>`<path transform="translate(${x} ${y}) scale(${s})" d="M-46 14q2-22 26-18 14-22 36-4 26-4 26 22Z" fill="@W"/>`).join('')}<g transform="rotate(-14 200 128)"><path d="M92 120H270q42 4 42 16t-42 14H112Q84 142 92 120" fill="@W"/><path d="M92 138H311q-4 10-41 12H112q-14-4-20-12" fill="@4"/><path d="M92 122L72 78h24l32 42Z" fill="@B"/><path d="M172 138h54l-60 66h-26Z" fill="@1"/><path d="M196 120h34l-46-40h-16Z" fill="@2"/>${R(8,i=>`<circle cx="${146+i*15}" cy="130" r="3.500" fill="@0"/>`)}<path d="M280 124h14q10 3 13 8h-27Z" fill="@0"/></g>`,
+neige:bg(2)+`<circle cx="300" cy="62" r="26" fill="@W"/><path d="M0 170l76-92 60 66 74-104 92 116 40-42 58 60V260H0Z" fill="@3"/><path d="M76 78l-28 34 16-4 12 10 12-10 14 0ZM210 40l-34 47 20-6 14 14 16-14 20 6Z" fill="@W"/><path d="M0 204Q120 164 230 200T400 188V260H0Z" fill="@W"/><path d="M0 238Q160 206 400 236V260H0Z" fill="@4"/><path d="M148 206v-40h74v40Z" fill="@1"/><path d="M136 168l49-38 49 38Z" fill="@W"/><path d="M206 128h12v24h-12Z" fill="@0"/><path d="M160 178h18v16h-18Z" fill="@O"/><path d="M194 206v-26h16v26Z" fill="@0"/>${R(3,i=>`<path d="M${74+i*112-i*i*8} 216l18-54 18 54Z" fill="@1"/>`)}${R(26,i=>`<circle cx="${i*61%400}" cy="${i*83%250}" r="${1.6+i%3*.7}" fill="@W"/>`)}`,
+hotel:bg(1)+stars(20,120)+`<circle cx="70" cy="60" r="22" fill="@W"/><path d="M84 232V78H316V232Z" fill="@2"/><path d="M74 66H326v14H74Z" fill="@0"/><path d="M250 80h66v152h-66Z" fill="@1"/>${R(20,i=>i==17?'':`<path d="M${104+i%5*42} ${94+(i/5|0)*34}h24v22h-24Z" fill="@${i*7%5==1||i==8?'L':i%3?'0':'O'}"/>`)}${man(204,150,.36,'0')}<path d="M182 232v-38h36v38Z" fill="@O"/><path d="M172 190h56v7h-56Z" fill="@B"/><path d="M0 230H400V260H0Z" fill="@0"/><path d="M182 232h36l24 28H158Z" fill="@4"/>`,
+loi:bg(2)+`${R(5,i=>`<path d="M${36+i*76} 56h26v160H${36+i*76}Z" fill="@3"/><path d="M${30+i*76} 48h38v10h-38Z" fill="@3"/>`)}<path d="M0 214H400V260H0Z" fill="@0"/><path d="M196 56h8v148h-8Z" fill="@L"/><circle cx="200" cy="54" r="10" fill="@L"/><path d="M156 204h88l10 14H146Z" fill="@L"/><path d="M110 84L290 70" stroke="@L" stroke-width="8" stroke-linecap="round"/>${[[112,84],[288,70]].map(([x,y])=>`<path d="M${x} ${y}l-28 60h56Z" fill="none" stroke="@W" stroke-width="3"/><path d="M${x-34} ${y+60}h68q-6 24-34 24t-34-24" fill="@${x<200?'O':'B'}"/>`).join('')}`,
+tours:bg(3)+`<circle cx="110" cy="78" r="36" fill="@L"/>${R(9,i=>`<path d="M${i*48-10} ${116+i*31%50}h42V260h-42Z" fill="@2"/>`)}${[[40,120,62],[116,64,66],[196,30,70],[280,92,72]].map(([x,y,w],k)=>`<path d="M${x} ${y}h${w}V260h-${w}Z" fill="@1"/><path d="M${x+w*.72} ${y}h${w*.28}V260h-${w*.28}Z" fill="@0"/>${win(x+8,y+14,3,8,13,20,7,11,k+3)}`).join('')}<path d="M229 30V4" stroke="@1" stroke-width="4"/><path d="M0 246H400V260H0Z" fill="@0"/>`,
+guerre:bg(4)+`<circle cx="292" cy="88" r="34" fill="@W"/><path d="M60 170q-14-40 10-58-8-34 26-34 10-26 34-6 30-4 24 26 22 20 4 40 6 26-20 34Z" fill="@3"/><path d="M0 170Q110 148 220 172T400 156V260H0Z" fill="@2"/><path d="M0 206Q160 176 400 204V260H0Z" fill="@1"/>${man(222,204,1,'0')}<path d="M210 156q0-14 13-14t13 14Z" fill="@0"/><path d="M212 176l34-28" stroke="@0" stroke-width="4"/>${man(268,200,.8,'0')}<path d="M258 163q0-12 10-12t11 12Z" fill="@0"/>${R(5,i=>`<path d="M${30+i*84} 192l14 58M${44+i*84} 192l-14 58" stroke="@0" stroke-width="6"/>`)}<path d="M0 214q21-22 42 0t42 0 42 0 42 0 42 0 42 0 42 0 42 0 42 0 42 0" fill="none" stroke="@0" stroke-width="3"/>`,
+banc:bg(1)+stars(28,150)+`<circle cx="200" cy="96" r="62" fill="@L"/><path d="M0 214Q200 176 400 214V260H0Z" fill="@0"/><path d="M70 208V84" stroke="@0" stroke-width="12"/><circle cx="66" cy="76" r="46" fill="@2"/><circle cx="100" cy="102" r="28" fill="@3"/><path d="M142 166H258v9H142ZM142 182H258v9H142ZM150 190h8v24h-8ZM242 190h8v24h-8Z" fill="@4"/><circle cx="186" cy="134" r="11" fill="@0"/><circle cx="212" cy="138" r="10" fill="@B"/><path d="M170 190v-28q0-16 16-16t15 16v28ZM201 190v-26q0-14 12-14t14 14v26Z" fill="@0"/><path d="M201 190v-26q0-14 12-14t14 14v26Z" fill="@B"/>`,
+ecole:bg(3)+`<path d="M52 34H348V164H52Z" fill="@O"/><path d="M62 44H338V154H62Z" fill="@1"/><path d="M84 132V62M76 126H184M84 126q42-4 58-56" stroke="@W" stroke-width="4" fill="none"/><circle cx="222" cy="84" r="20" fill="none" stroke="@L" stroke-width="4"/><path d="M222 84l14-14M260 66h54M260 84h38M206 124h26M219 111v26M250 118h34M250 130h34" stroke="@W" stroke-width="4"/><path d="M0 208H400V260H0Z" fill="@2"/>${R(3,i=>`<path d="M${36+i*118} 204h92v11h-92Z" fill="@W"/><path d="M${44+i*118} 215h7v45h-7ZM${113+i*118} 215h7v45h-7Z" fill="@0"/>`)}<path d="M172 204v-9h42v9ZM176 195v-8h36v8Z" fill="@B"/><path d="M76 204q-12-22 6-22 18 0 6 22Z" fill="@L"/>`,
+enquete:bg(1)+`<path d="M46 22H354V222H46Z" fill="@O"/><path d="M58 34H342V210H58Z" fill="@2"/>${[[82,50,-5],[254,46,6],[168,84,2],[84,136,5],[258,134,-6]].map(([x,y,a],i)=>`<g transform="rotate(${a} ${x+30} ${y+30})"><path d="M${x} ${y}h62v60h-62Z" fill="@W"/><path d="M${x+6} ${y+6}h50v38h-50Z" fill="@${'34B34'[i]}"/><circle cx="${x+31}" cy="${y+20}" r="8" fill="@0"/><path d="M${x+15} ${y+44}q0-14 16-14t16 14Z" fill="@0"/></g>`).join('')}<path d="M113 54L199 88 285 50M199 88L115 140M199 88L289 138M115 140L289 138" stroke="@L" stroke-width="3" fill="none"/>${[[113,54],[199,88],[285,50],[115,140],[289,138]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="@L"/>`).join('')}<path d="M0 238H400V260H0Z" fill="@0"/>`,
+jungle:bg(4)+`<circle cx="204" cy="82" r="40" fill="@L"/><path d="M0 160Q90 110 190 154T400 130V260H0Z" fill="@3"/><path d="M182 150h40q-10 40 40 110H120q70-60 62-110" fill="@W"/><path d="M0 196q80-20 130 10t60 54H0ZM400 186q-90-10-130 26t-40 48H400Z" fill="@2"/>${[[62,234,1.1],[338,226,1.2]].map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-5 20Q6-50-4-120h9q12 70 4 140Z" fill="@0"/>${[-150,-105,-60,-20,20,-190].map(a=>`<path transform="translate(0 -120) rotate(${a})" d="M0 0Q34-22 76 4 36 2 0 0" fill="@1"/>`).join('')}</g>`).join('')}<path d="M0 260q10-40 44-40-10 14-8 40ZM400 260q-10-46-52-44 16 14 12 44Z" fill="@0"/>`,
+arene:bg(4)+`<circle cx="306" cy="60" r="27" fill="@L"/><path d="M34 204V74Q200 34 366 74V204Z" fill="@W"/><path d="M270 54q50 6 96 20V204h-96Z" fill="@3"/>${R(14,i=>`<path d="M${52+i%7*45} ${(i<7?146:204)}v-26q12-18 24 0v26Z" fill="@${i<7?2:1}"/>`)}<path d="M34 148H366v7H34ZM34 100Q200 66 366 100v7Q200 73 34 107Z" fill="@2"/><path d="M0 202H400V260H0Z" fill="@2"/><path d="M0 230Q200 212 400 230V260H0Z" fill="@0"/>${man(196,244,1.3,'0')}<path d="M210 196l26-40" stroke="@0" stroke-width="5"/><circle cx="182" cy="204" r="15" fill="@B"/>`,
+robot:bg(2)+`<circle cx="200" cy="118" r="96" fill="@3"/><path d="M0 220H400V260H0Z" fill="@0"/><path d="M196 34h8v22h-8Z" fill="@W"/><circle cx="200" cy="30" r="8" fill="@O"/><path d="M160 54h80q14 0 14 14v38q0 14-14 14h-80q-14 0-14-14V68q0-14 14-14" fill="@W"/><path d="M228 54h12q14 0 14 14v38q0 14-14 14h-12Z" fill="@4"/><path d="M158 72h84v26h-84Z" fill="@0"/><circle cx="180" cy="85" r="8" fill="@L"/><circle cx="220" cy="85" r="8" fill="@L"/><path d="M186 120h28v12h-28Z" fill="@0"/><path d="M150 132H250l-10 72H160Z" fill="@W"/><path d="M228 132h22l-10 72h-16Z" fill="@4"/><circle cx="200" cy="162" r="14" fill="@B"/><path d="M150 140q-34 14-28 58M250 140q34 14 28 58" stroke="@4" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M170 204h18v26h-18ZM212 204h18v26h-18Z" fill="@4"/><path d="M160 228h34v10h-34ZM206 228h34v10h-34Z" fill="@1"/>`,
+western:bg(4)+`<circle cx="200" cy="132" r="62" fill="@L"/><path d="M0 156h34l12-60h54l10 60h180l14-78h46l12 78h38V260H0Z" fill="@3"/><path d="M0 178Q200 156 400 178V260H0Z" fill="@2"/><path d="M0 222Q200 202 400 222V260H0Z" fill="@0"/><path d="M84 226V122q0-11 10-11t10 11v104Z" fill="@1"/><path d="M90 184H66q-8 0-8-9v-27M98 168h24q8 0 8-9v-19" stroke="@1" stroke-width="13" fill="none" stroke-linecap="round"/>${man(234,226,1.5,'0')}<path d="M212 146h44l-8-5q-2-15-14-15t-14 15Z" fill="@0"/><path d="M222 172q12-9 24 0l8 34h-40Z" fill="@0"/>`,
+cyber:bg(0)+`<circle cx="284" cy="88" r="50" fill="@2"/>${R(8,i=>`<path d="M${i*54-14} ${62+i*43%70}h46V260h-46Z" fill="@1"/>${win(i*54-8,76+i*43%70,3,8,13,17,7,4,3+i%3)}`)}<path d="M52 92h18v82H52Z" fill="@B"/><path d="M322 118h18v66h-18Z" fill="@L"/>${R(3,i=>`<path d="M56 ${100+i*24}h10v14H56ZM326 ${126+i*19}h10v10h-10Z" fill="@0"/>`)}<path d="M150 106h52l14 13q0 9-10 9h-66q-10 0-8-9Z" fill="@W"/><path d="M160 109h36l9 9h-52Z" fill="@1"/><path d="M132 121h-60M216 122h8" stroke="@O" stroke-width="4"/><path d="M0 222H400V260H0Z" fill="@2"/>${R(9,i=>`<path d="M${i*48} ${230+i%3*9}h26v3h-26Z" fill="@${'LBO'[i%3]}"/>`)}${man(206,248,1.4,'0')}<path d="M192 216h28l4 26h-36Z" fill="@0"/>`,
+plage:bg(4)+`<circle cx="126" cy="82" r="38" fill="@L"/><path d="M0 144H400V214H0Z" fill="@B"/><path d="M0 144H400v10H0Z" fill="@2"/>${R(6,i=>`<path d="M${i*70+8} ${166+i%3*12}h34v3h-34Z" fill="@W"/>`)}<path d="M0 216Q140 178 400 194V260H0Z" fill="@W"/><path d="M0 240Q200 214 400 232V260H0Z" fill="@L"/><path d="M286 226Q300 150 262 84l10-4q42 68 32 146Z" fill="@0"/>${[-170,-128,-80,-36,8,150].map(a=>`<path transform="translate(267 82) rotate(${a})" d="M0 0Q38-24 84 6 38 4 0 0" fill="@1"/>`).join('')}<path d="M124 226l22-74" stroke="@0" stroke-width="4"/><path d="M92 164q50-46 106 4-28-9-52-13-30-3-54 9" fill="@O"/>`,
+sabre:bg(2)+`<circle cx="208" cy="108" r="80" fill="@O"/><path d="M0 200Q120 164 230 194T400 180V260H0Z" fill="@1"/><path d="M0 236Q200 212 400 234V260H0Z" fill="@0"/>${man(196,234,1.9,'0')}<path d="M178 170q18-12 36 0l10 52h-56Z" fill="@0"/><path d="M160 134q36-34 72 0Z" fill="@0"/><path d="M212 178l78-66" stroke="@W" stroke-width="5" stroke-linecap="round"/><path d="M206 170l14 16" stroke="@L" stroke-width="5"/>${[30,56,352,378].map((x,i)=>`<path d="M${x} 260q6-140 0-260h8q6 130 0 260Z" fill="@${i%2?0:1}"/>${R(5,j=>`<path d="M${x-1} ${30+j*50}h11v3h-11Z" fill="@3"/>`)}`).join('')}${R(9,i=>`<ellipse cx="${80+i*67%260}" cy="${30+i*47%170}" rx="5" ry="2.500" fill="@W" transform="rotate(${i*40} ${80+i*67%260} ${30+i*47%170})"/>`)}`,
+magie:bg(1)+`<path d="M200 178L70 0H330Z" fill="@2"/>${R(16,i=>`<path transform="translate(${96+i*53%210} ${14+i*37%112}) scale(${.5+i%3*.3})" d="M0-12l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z" fill="@${'LWB'[i%3]}"/>`)}<g transform="rotate(-20 150 100)"><path d="M130 72h42v58h-42Z" fill="@W"/><path d="M151 88l10 14-10 14-10-14Z" fill="@O"/></g><g transform="rotate(16 250 90)"><path d="M230 60h42v58h-42Z" fill="@W"/><path d="M251 100q-20-14-8-23 6-3 8 5 2-8 8-5 12 9-8 23" fill="@O"/></g><path d="M146 170H254l-12 70H158Z" fill="@0"/><path d="M147 180H253l-3 18H150Z" fill="@B"/><ellipse cx="200" cy="168" rx="74" ry="13" fill="@0"/><ellipse cx="200" cy="166" rx="50" ry="7" fill="@3"/><path d="M0 238H400V260H0Z" fill="@0"/>`,
+temps:bg(2)+`${R(4,i=>`<circle cx="200" cy="126" r="${190-i*28}" fill="@${i%2?2:1}"/>`)}<circle cx="200" cy="126" r="92" fill="@L"/><circle cx="200" cy="126" r="78" fill="@W"/>${R(12,i=>`<path transform="rotate(${i*30} 200 126)" d="M197 54h6v${i%3?9:16}h-6Z" fill="@1"/>`)}<path d="M200 126V74M200 126l36 24" stroke="@0" stroke-width="8" stroke-linecap="round"/><path d="M200 126l-40 34" stroke="@O" stroke-width="4" stroke-linecap="round"/><circle cx="200" cy="126" r="8" fill="@0"/><path d="M0 240H400V260H0Z" fill="@0"/>`,
+tombes:bg(2)+`<circle cx="270" cy="82" r="50" fill="@W"/><path d="M0 186Q200 140 400 186V260H0Z" fill="@1"/>${[[70,204,1],[146,192,.8],[300,200,1]].map(([x,y,s],i)=>`<g transform="translate(${x} ${y}) scale(${s}) rotate(${[-4,3,6][i]})"><path d="M-24 8v-50q0-24 24-24t24 24V8Z" fill="@4"/><path d="M10 8v-68q14 6 14 18V8Z" fill="@3"/><path d="M-3-50h6v10h9v6h-9v18h-6v-18h-9v-6h9Z" fill="@1"/></g>`).join('')}<path d="M0 224Q200 196 400 224V260H0Z" fill="@0"/><path d="M212 226q-4-34-2-52l-10-20 6-3 8 14-4-26 7-1 5 25 3-26 7 1-1 27 8-20 6 3-8 30q-4 20-2 48Z" fill="@O"/><path d="M40 214q0-90-14-150m6 40q-16-8-26-26m30 50q18-14 24-36" stroke="@0" stroke-width="8" fill="none" stroke-linecap="round"/>`,
+piste:bg(3)+`<circle cx="320" cy="56" r="26" fill="@L"/><path d="M0 128Q200 104 400 128V170H0Z" fill="@0"/>${R(40,i=>`<circle cx="${i*47%400}" cy="${130+i*13%28}" r="2.500" fill="@${'4LBW'[i%4]}"/>`)}<path d="M0 162H400V260H0Z" fill="@1"/>${R(12,i=>`<path d="M${i*36} 162h18v9h-18Z" fill="@W"/><path d="M${i*36+18} 162h18v9h-18Z" fill="@O"/>`)}<path d="M66 30h6v104h-6Z" fill="@0"/>${R(20,i=>`<path d="M${72+i%5*15} ${32+(i/5|0)*13}h15v13h-15Z" fill="@${(i%5+(i/5|0))%2?'0':'W'}"/>`)}<path d="M84 218l60-10 40-22h44l24 20 76 8 12 14H84Z" fill="@B"/><path d="M190 190h32l14 14h-54Z" fill="@0"/><circle cx="206" cy="184" r="10" fill="@L"/><path d="M72 190h34v7H98v20h-9v-20H72ZM316 226h44v6h-44Z" fill="@W"/><circle cx="128" cy="222" r="23" fill="@0"/><circle cx="128" cy="222" r="9" fill="@4"/><circle cx="288" cy="224" r="21" fill="@0"/><circle cx="288" cy="224" r="8" fill="@4"/>`};
+// Les huit premières scènes gardent leur dessin : leurs couleurs passent par la palette choisie.
+const OLD={espace:'sf',pluie:'dr',rue:'th',route:'ac',colline:'an',hante:'ho',mont:'av'};
+const ACC={'#e2434f':'B','#b02b3b':'B','#ff3b3b':'O','#ff8f6b':'L','#ffd9b8':'B','#ff9d4d':'O','#ffd98a':'O','#c9533f':'4'};
+const lum=h=>{const n=h.length<5?[...h.slice(1)].map(c=>parseInt(c+c,16)):[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return(n[0]*.3+n[1]*.59+n[2]*.11)/255};
+for(const k in OLD)ART[k]=SC[OLD[k]][1].replace(/#[0-9a-f]{6}|#[0-9a-f]{3}/g,h=>'@'+(ACC[h]||(l=>l<.13?0:l<.25?1:l<.38?2:l<.55?3:l<.74?4:l<.9?'L':'W')(lum(h))));
+const DEF={sf:'espace',dr:'pluie',co:'popcorn',th:'rue',ac:'route',an:'colline',ho:'hante',av:'mont'};
+function art(f){
+ const t=ART[f?.i]?f.i:ART[BY[f?.k]?.i]?BY[f.k].i:DEF[f?.g?.[0]]||'popcorn',n=[...(f?.t||'x')].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7),p=PAL[n%3];
+ const s=ART[t].replace(/@([0-4LBOW])/g,(_,c)=>p[c]);
+ return `<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${(n>>4)%2?`<g transform="matrix(-1 0 0 1 400 0)">${s}</g>`:s}</svg>`;
+}
+
+// TMDB. T garde pour chaque film : id, p affiche, b image large, v vidéo YouTube, l langue de la vidéo.
+let cle='',T={},tw;
+try{cle=localStorage.getItem('tmdb-cle')||'';T=JSON.parse(localStorage.getItem('tmdb-cache')||'{}');
+ if(!(T._at>Date.now()-9e9))T={_at:Date.now()}}catch(e){T={_at:Date.now()}}
+const garde=()=>{clearTimeout(tw);tw=setTimeout(()=>{try{localStorage.setItem('tmdb-cache',JSON.stringify(T))}catch(e){}},600)};
+let actifs=0;const file=[];
+const tour=()=>{while(actifs<6&&file.length){actifs++;file.shift()().finally(()=>{actifs--;tour()})}};
+const attente=(fn,vite)=>new Promise((ok,ko)=>{file[vite?'unshift':'push'](()=>fn().then(ok,ko));tour()});
+async function tmdb(chemin,q,k=cle,essai=0){
+ const u=new URL('https://api.themoviedb.org/3/'+chemin),jeton=k.length>40;
+ for(const x in q)u.searchParams.set(x,q[x]);if(!jeton)u.searchParams.set('api_key',k);
+ const x=await fetch(u,jeton?{headers:{Authorization:'Bearer '+k}}:{});
+ if(x.status===429&&essai<3){await new Promise(z=>setTimeout(z,1500*(essai+1)));return tmdb(chemin,q,k,essai+1)}
+ if(x.status===401&&k===cle&&cle){cle='';reglage('TMDB refuse cette clé. Vérifie-la et colle-la à nouveau.')}
+ if(!x.ok)throw{code:x.status};
+ return x.json();
+}
+const plat=s=>norm(s||'').replace(/[^a-z0-9]/g,'');
+const encours={};
+// Le numéro TMDB est connu pour une partie du catalogue ; sinon, recherche par titre et année.
+function trouve(f,vite){
+ if(T[f.k])return Promise.resolve(T[f.k]);
+ return encours[f.k]??=attente(async()=>{
+  let m;
+  if(f.id)m=await tmdb('movie/'+f.id,{language:'fr-FR'});
+  else{
+   const an=x=>Math.abs((x.release_date||'').slice(0,4)-f.y),c=plat(f.t);
+   for(const t of new Set([f.t,f.t.split(' : ')[0]])){
+    const q=await tmdb('search/movie',{query:t,language:'fr-FR',include_adult:'false',year:f.y}),
+     a=q.results?.length?q:await tmdb('search/movie',{query:t,language:'fr-FR',include_adult:'false'});
+    const o=(a.results||[]).filter(x=>x.release_date&&an(x)<=1);
+    const pts=x=>(plat(x.title)===c||plat(x.original_title)===c?100:0)-an(x)*5+Math.log1p(x.popularity||0);
+    m=o.sort((x,y)=>pts(y)-pts(x))[0];if(m)break;
+   }
+  }
+  T[f.k]=m?{id:m.id,p:m.poster_path,b:m.backdrop_path}:{id:0,v:null};garde();return T[f.k];
+ },vite).catch(()=>null).finally(()=>delete encours[f.k]);
+}
+async function detail(f){
+ const i=await trouve(f,true);if(!i||'v' in i)return i;
+ try{
+  const q=await attente(()=>tmdb('movie/'+i.id+'/videos',{language:'fr-FR',include_video_language:'fr,en'}),true);
+  const pts=x=>(x.type==='Trailer'?4:0)+(x.iso_639_1==='fr'?8:0)+(x.official?1:0);
+  const v=(q.results||[]).filter(x=>x.site==='YouTube'&&/^(Trailer|Teaser)$/.test(x.type)&&/^[\w-]{6,20}$/.test(x.key)).sort((a,b)=>pts(b)-pts(a))[0];
+  i.v=v?v.key:null;if(v)i.l=v.iso_639_1;garde();return i;
+ }catch(e){return null}
+}
+function reglage(m){
+ $('cle').hidden=!!cle;$('err').textContent=m||'';
+ $('etat').textContent=cle?'Les affiches et les bandes-annonces sont activées.':"Sans clé TMDB, l'appli montre des dessins à la place des affiches.";
+ $('chg').textContent=cle?'Retirer la clé':'Ajouter la clé';
+}
+
+const S={vue:'film',cg:'',hum:'',gen:'',dur:'',cur:null,recents:[]};
+let vus={},last=null;
+try{vus=JSON.parse(localStorage.getItem('films-listes')||'{}')}catch(e){}
+const L=()=>vus;
+const keep=()=>{try{localStorage.setItem('films-listes',JSON.stringify(vus))}catch(e){}};
+const hm=d=>d?Math.floor(d/60)+' h '+String(d%60).padStart(2,'0'):'';
+const label=f=>[f.y,hm(f.d),f.r].filter(Boolean).join(', ');
+
+function mark(f,s){ // s : 'voir', 'vu' ou null
+ if(s)vus[f.k]={t:f.t,y:f.y||0,d:f.d||0,r:f.r||'',g:f.g,p:f.p||'',i:f.i||'',s,at:Date.now()};else delete vus[f.k];
+ keep();lists();
+}
+
+function pool(){const l=L();return F.filter(f=>(!S.hum||f.h.includes(S.hum))&&(!S.gen||f.g.includes(S.gen))&&(!S.dur||f.d<+S.dur)&&l[f.k]?.s!=='vu')}
+function next(){
+ const p=pool();if(!p.length){S.cur=null;return show()}
+ let c=p.filter(f=>!S.recents.includes(f.k)&&f.k!==S.cur?.k);
+ if(!c.length){S.recents=[];c=p.filter(f=>f.k!==S.cur?.k);if(!c.length)c=p}
+ S.cur=c[Math.random()*c.length|0];S.recents.push(S.cur.k);show();
+}
+function say(t,u){$('msg').textContent=t||'';last=u||null;$('undo').hidden=!u}
+const img=(p,w)=>/^\/[\w.-]+$/.test(p||'')?`<img class="ph" src="https://image.tmdb.org/t/p/${w}${p}" alt="" loading="lazy" onerror="this.remove()">`:'';
+// L'image du film ; un appui lance la bande-annonce au même endroit.
+function scene(f,qy){
+ const i=T[f.k],go=v=>`<i></i><span>${v&&v.v?'Bande-annonce '+(v.l==='fr'?'VF':'VO'):'Bande-annonce'}</span>`;
+ if(i?.v){
+  $('scene').innerHTML=`<button aria-label="Lancer la bande-annonce de ${esc(f.t)}">${art(f)}${img(i.b||i.p,'w780')}${go(i)}</button>`;
+  $('scene').firstChild.onclick=()=>{
+   $('scene').innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(i.v)}?autoplay=1&playsinline=1&rel=0&hl=fr" title="Bande-annonce de ${esc(f.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  };
+  setTimeout(()=>{const y=$('yt');if(y&&S.cur===f)y.href='https://www.youtube.com/watch?v='+encodeURIComponent(i.v)});
+ }else $('scene').innerHTML=`<a href="https://www.youtube.com/results?search_query=${qy}" target="_blank" rel="noopener" aria-label="Chercher la bande-annonce de ${esc(f.t)} sur YouTube">${art(f)}${img(i?.b||i?.p,'w780')}${go()}</a>`;
+ if(cle&&!(i&&'v' in i))detail(f).then(x=>{if(x&&S.cur===f&&!$('scene').querySelector('iframe'))scene(f,qy)});
+}
+// Affiches du catalogue et des listes, demandées par petits groupes.
+function affiches(){
+ if(!cle)return;
+ for(const b of document.querySelectorAll('.aff:not([data-i]),.mini:not([data-i])')){
+  const f=BY[b.dataset.k];if(!f)continue;b.dataset.i=1;
+  const pose=x=>{if(x?.p&&b.isConnected&&!b.querySelector('img'))b.insertAdjacentHTML('beforeend',img(x.p,b.className==='mini'?'w185':'w342'))};
+  T[f.k]?pose(T[f.k]):trouve(f).then(pose);
+ }
+}
+function show(){
+ const f=S.cur;
+ $('plus').disabled=$('vu').disabled=!f;
+ if(!f){$('scene').innerHTML=art({i:'popcorn',t:'x'});$('fiche').innerHTML='<p class="t">Plus rien à proposer</p><p>Aucun film du catalogue ne correspond à ces choix, ou tu les as tous vus.</p><div class="l"><button id="raz" class="main">Effacer les filtres</button></div>';
+  $('raz').onclick=()=>{S.hum=S.gen=S.dur='';chips();next()};return sync()}
+ const q=encodeURIComponent(f.t),qy=encodeURIComponent(f.t+' '+(f.y||'')+' bande annonce VF');
+ scene(f,qy);
+ $('fiche').innerHTML=`<p class="t">${esc(f.t)}</p><div class="fig">${f.d?`<b>${hm(f.d)}</b>`:''}<span>${esc([f.y,f.r].filter(Boolean).join(', '))}<br>${esc((f.g||[]).map(g=>GEN[g]).filter(Boolean).join(', '))}</span></div><p>${esc(f.p)}</p><div class="l"><a class="btn" href="https://www.justwatch.com/fr/recherche?q=${q}" target="_blank" rel="noopener">Où le regarder</a><a class="btn" id="yt" href="https://www.youtube.com/results?search_query=${qy}" target="_blank" rel="noopener">Sur YouTube</a></div>`;
+ sync();
+}
+function sync(){
+ const l=L(),s=S.cur&&l[S.cur.k]?.s;
+ $('plus').textContent=s==='voir'?'Ajouté':'À voir';$('plus').setAttribute('aria-pressed',s==='voir');
+ for(const b of document.querySelectorAll('#cat .tog'))b.setAttribute('aria-pressed',l[b.dataset.k]?.s==='vu');
+ const n=pool().length;$('nb').textContent=n>1?n+' films correspondent à tes choix.':n?'1 film correspond à tes choix.':'Aucun film ne correspond à tes choix.';
+}
+function lists(){
+ const l=L(),by=s=>Object.entries(l).filter(([,f])=>f.s===s).sort((a,b)=>b[1].at-a[1].at);
+ const v=by('voir'),u=by('vu');
+ $('lvoir').innerHTML=v.map(([k,f])=>`<div class="row"><button class="mini" data-a="go" data-k="${esc(k)}" aria-label="Ouvrir ${esc(f.t)}">${art({...f,k})}</button><div><b>${esc(f.t)}</b><small>${esc(label(f))}</small></div><button data-a="vu" data-k="${esc(k)}">Vu</button><button data-a="x" data-k="${esc(k)}" aria-label="Retirer ${esc(f.t)}">Retirer</button></div>`).join('')||'<p class="soft">Ta liste est vide. Appuie sur « À voir » quand un film te tente.</p>';
+ $('nvu').textContent=u.length;$('nvoir').textContent=v.length||'';
+ const m=u.reduce((n,[,f])=>n+(+f.d||0),0),c={};$('tps').textContent=m?hm(m):'0 h';
+ for(const [,f] of u){const g=GEN[f.g?.[0]]?f.g[0]:'dr';c[g]=(c[g]||0)+1}
+ const e=Object.entries(c).sort((a,b)=>b[1]-a[1]),t=e.slice(0,3).map(([g,n])=>[GEN[g],n]),z=e.slice(3).reduce((n,x)=>n+x[1],0);if(z)t.push(['Autres',z]);
+ const K=['#d8ee35','#3f9bf7','#ff9a62','#9db8a7'];
+ $('barre').innerHTML=(t.length?t:[['',1]]).map(([,n],i)=>`<i style="flex:${n};background:${t.length?K[i]:'#ffffff24'}"></i>`).join('');
+ $('leg').innerHTML=t.map(([g,n],i)=>`<span><i style="background:${K[i]}"></i>${g} ${n}</span>`).join('')||'Marque tes films vus pour voir tes genres préférés.';
+ $('lvu').innerHTML=u.map(([k,f])=>`<div class="row"><button class="mini" data-a="go" data-k="${esc(k)}" aria-label="Ouvrir ${esc(f.t)}">${art({...f,k})}</button><div><b>${esc(f.t)}</b><small>${esc(label(f))}</small></div><button data-a="x" data-k="${esc(k)}" aria-label="Retirer ${esc(f.t)} des films vus">Retirer</button></div>`).join('')||'<p class="soft" style="padding-bottom:14px">Aucun film marqué comme vu pour le moment.</p>';
+ sync();affiches();
+}
+let nb=24;
+function cat(){
+ const q=norm($('q').value.trim()),l=L();
+ $('cgen').innerHTML=[['','Tous',F.length],...Object.entries(GEN).map(([g,n])=>[g,n,F.filter(f=>f.g.includes(g)).length])].map(([g,n,c])=>`<button data-g="${g}" aria-pressed="${g===S.cg}">${n} <small>${c}</small></button>`).join('');
+ const o=F.filter(f=>(!S.cg||f.g.includes(S.cg))&&(!q||norm([f.t,f.r,f.y,...f.g.map(g=>GEN[g])].join(' ')).includes(q))).sort((a,b)=>a.t.localeCompare(b.t,'fr'));
+ $('cat').innerHTML=o.slice(0,nb).map(f=>`<div class="film"><button class="aff" data-a="go" data-k="${f.k}" aria-label="Ouvrir ${esc(f.t)}">${art(f)}</button><p>${esc(f.t)}</p><small>${f.y}, ${hm(f.d)}</small><button class="tog" data-k="${f.k}" aria-pressed="${l[f.k]?.s==='vu'}" aria-label="${esc(f.t)}, déjà vu">Déjà vu</button></div>`).join('')||'<p class="soft">Aucun film trouvé.</p>';
+ $('suite').hidden=o.length<=nb;affiches();
+}
+function vue(v){
+ S.vue=v;for(const x of ['film','liste','cat'])$('v-'+x).hidden=x!==v;
+ for(const b of document.querySelectorAll('nav button'))b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){vue(b.dataset.v);scrollTo(0,0)}};
+function chips(){
+ for(const [id,o,tout] of [['hum',HUM,"Peu importe"],['gen',GEN,'Tous'],['dur',DUR,'Peu importe']]){
+  const e=$(id);
+  if(!e.children.length)e.innerHTML=[['',tout],...Object.entries(o)].map(([k,v])=>`<button data-v="${k}">${v}</button>`).join('');
+  for(const b of e.children)b.setAttribute('aria-pressed',b.dataset.v===S[id]);
+ }
+}
+for(const id of ['hum','gen','dur'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[id]=b.dataset.v;S.recents=[];say('');chips();next()};
+$('autre').onclick=()=>{say('');next()};
+$('plus').onclick=()=>{const f=S.cur,s=L()[f.k]?.s;mark(f,s==='voir'?null:'voir');say(s==='voir'?'Retiré de ta liste.':'Ajouté à ta liste.')};
+$('vu').onclick=()=>{const f=S.cur,av=L()[f.k]?.s||null;mark(f,'vu');next();say('« '+f.t+' » ne sera plus proposé.',()=>{mark(f,av);S.cur=f;show()})};
+$('cle').querySelector('form').onsubmit=async e=>{
+ e.preventDefault();const k=$('k').value.trim();if(!k)return $('k').focus();
+ $('kok').disabled=true;$('kok').textContent='Je vérifie...';$('err').textContent='';
+ try{await tmdb('configuration',{},k);cle=k;$('k').value='';try{localStorage.setItem('tmdb-cle',k)}catch(e){}
+  reglage();if(S.cur)show();cat();lists();scrollTo(0,0);
+ }catch(x){$('err').textContent=x?.code===401?'TMDB refuse cette clé. Vérifie que tu as copié la clé en entier.':'Impossible de joindre TMDB. Vérifie ta connexion et réessaie.'}
+ $('kok').disabled=false;$('kok').textContent='Activer';
+};
+$('chg').onclick=()=>{
+ if(cle){cle='';try{localStorage.removeItem('tmdb-cle')}catch(e){}reglage();if(S.cur)show();cat();lists();return}
+ reglage();vue('film');$('cle').scrollIntoView({block:'center'});$('k').focus({preventScroll:true});
+};
+$('undo').onclick=()=>{const u=last;say('');u?.()};
+const open_=f=>{S.cur=f;say('');show();vue('film');scrollTo(0,0)};
+const act=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,f={...L()[k],k};if(b.dataset.a==='go')return open_(f);mark(f,b.dataset.a==='vu'?'vu':null)};
+$('lvoir').onclick=$('lvu').onclick=act;
+$('cat').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=BY[b.dataset.k];if(b.dataset.a==='go')return open_(f);mark(f,L()[f.k]?.s==='vu'?null:'vu')};
+$('q').oninput=()=>{nb=24;cat()};$('cgen').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.cg=b.dataset.g;nb=24;const x=$('cgen').scrollLeft;cat();$('cgen').scrollLeft=x;$('cgen').querySelector('[aria-pressed=true]').focus({preventScroll:true})};$('suite').onclick=()=>{nb+=24;cat()};
+async function start(){
+ reglage();
+ vue(S.vue);chips();
+ for(const x of ['plus','vu','autre'])$(x).disabled=true;
+ $('scene').innerHTML=art({i:'popcorn',t:'x'});$('fiche').innerHTML='<p class="t">Chargement du catalogue</p>';
+ try{await charge()}catch(e){
+  $('fiche').innerHTML='<p class="t">Le catalogue ne se charge pas</p><p>Vérifie ta connexion, puis réessaie.</p><div class="l"><button id="retry" class="main">Réessayer</button></div>';
+  $('retry').onclick=start;return}
+ $('ncat').textContent=F.length+' films';
+ vue(S.vue);chips();cat();lists();$('autre').disabled=false;S.cur?show():next();
+}
+start();
+}
+</script>
+</body>
+</html>

@@ -169,7 +169,10 @@ let F=[];
 const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const key=f=>(norm(f.t).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+f.y).slice(0,120);
 const BY={};
-async function charge(){const x=await fetch('films.json');if(!x.ok)throw 0;F=await x.json();for(const f of F)BY[f.k=key(f)]=f}
+async function charge(){const x=await fetch('films.json');if(!x.ok)throw 0;F=await x.json();for(const f of F)BY[f.k=key(f)]=f;
+ // images.json est préparé par GitHub : avec lui, personne n'a besoin de clé.
+ try{const y=await fetch('images.json');if(y.ok){const o=await y.json();Object.assign(T,o);pret=Object.keys(o).length>100}}catch(e){}
+ reglage()}
 
 const R=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
 const SC={
@@ -238,7 +241,7 @@ function art(f){
 }
 
 // TMDB. T garde pour chaque film : id, p affiche, b image large, v vidéo YouTube, l langue de la vidéo.
-let cle='',T={},tw;
+let cle='',T={},tw,pret=false;
 try{cle=localStorage.getItem('tmdb-cle')||'';T=JSON.parse(localStorage.getItem('tmdb-cache')||'{}');
  if(!(T._at>Date.now()-9e9))T={_at:Date.now()}}catch(e){T={_at:Date.now()}}
 const garde=()=>{clearTimeout(tw);tw=setTimeout(()=>{try{localStorage.setItem('tmdb-cache',JSON.stringify(T))}catch(e){}},600)};
@@ -285,8 +288,8 @@ async function detail(f){
  }catch(e){return null}
 }
 function reglage(m){
- $('cle').hidden=!!cle;$('err').textContent=m||'';
- $('etat').textContent=cle?'Les affiches et les bandes-annonces sont activées.':"Sans clé TMDB, l'appli montre des dessins à la place des affiches.";
+ $('cle').hidden=!!cle||pret;$('chg').hidden=pret;$('err').textContent=m||'';
+ $('etat').textContent=cle||pret?'Les affiches et les bandes-annonces sont activées.':"Sans clé TMDB, l'appli montre des dessins à la place des affiches.";
  $('chg').textContent=cle?'Retirer la clé':'Ajouter la clé';
 }
 
@@ -326,11 +329,11 @@ function scene(f,qy){
 }
 // Affiches du catalogue et des listes, demandées par petits groupes.
 function affiches(){
- if(!cle)return;
+ if(!cle&&!pret)return;
  for(const b of document.querySelectorAll('.aff:not([data-i]),.mini:not([data-i])')){
   const f=BY[b.dataset.k];if(!f)continue;b.dataset.i=1;
   const pose=x=>{if(x?.p&&b.isConnected&&!b.querySelector('img'))b.insertAdjacentHTML('beforeend',img(x.p,b.className==='mini'?'w185':'w342'))};
-  T[f.k]?pose(T[f.k]):trouve(f).then(pose);
+  T[f.k]?pose(T[f.k]):cle&&trouve(f).then(pose);
  }
 }
 function show(){
@@ -406,7 +409,6 @@ $('lvoir').onclick=$('lvu').onclick=act;
 $('cat').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=BY[b.dataset.k];if(b.dataset.a==='go')return open_(f);mark(f,L()[f.k]?.s==='vu'?null:'vu')};
 $('q').oninput=()=>{nb=24;cat()};$('cgen').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.cg=b.dataset.g;nb=24;const x=$('cgen').scrollLeft;cat();$('cgen').scrollLeft=x;$('cgen').querySelector('[aria-pressed=true]').focus({preventScroll:true})};$('suite').onclick=()=>{nb+=24;cat()};
 async function start(){
- reglage();
  vue(S.vue);chips();
  for(const x of ['plus','vu','autre'])$(x).disabled=true;
  $('scene').innerHTML=art({i:'popcorn',t:'x'});$('fiche').innerHTML='<p class="t">Chargement du catalogue</p>';

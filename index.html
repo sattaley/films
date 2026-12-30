@@ -72,7 +72,7 @@ dialog::backdrop{background:#020d07b8}
 .act{display:grid;grid-template-columns:54px 1.5fr 1fr 1fr;gap:8px}#retour{padding:0}
 .act button{min-height:54px;padding-inline:8px;white-space:nowrap}
 #plus{background:var(--blue)}#plus[aria-pressed=true]{background:#e9f5ec;color:#0b2c1b}
-#ecran{position:relative}#info{position:absolute;z-index:2;inset:18px 18px auto;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px;line-height:1.3;background:#062216;border:1px solid var(--line);border-radius:18px;padding:4px 14px;min-height:46px}#info:has(#msg:empty){display:none}
+#ecran{position:relative}#info{position:fixed;z-index:3;left:0;right:0;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 72px);margin:auto;width:max-content;max-width:calc(100% - 32px);display:flex;align-items:center;gap:4px;font-size:15px;line-height:1.3;background:#062216;border:1px solid #ffffff3d;border-radius:99px;padding:0 18px;min-height:44px;box-shadow:0 6px 20px #0007;animation:monte .2s ease-out}#info:has(#msg:empty){display:none}#info:has(#undo:not([hidden])){padding-right:4px}@keyframes monte{from{opacity:0;transform:translateY(10px)}}
 #info button{background:none;text-decoration:underline;padding:8px}
 .fil h3{font-size:15px;color:var(--soft);margin:14px 0 8px}
 @media(min-width:680px){
@@ -83,7 +83,7 @@ dialog::backdrop{background:#020d07b8}
  <div class="tete"><h1>On regarde quoi ce soir ?</h1>
   <button id="ouvre" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></svg>Filtres<b id="nf" hidden></b></button></div>
  <div id="hum" class="chips" role="group" aria-label="Ton humeur"></div>
- <div id="ecran" class="card" aria-live="polite"><div id="info" role="status"><span id="msg"></span><button id="undo" hidden>Annuler</button></div><p id="aide" hidden>Glisse pour changer de film</p><div id="scene"></div><div id="fiche"></div></div>
+ <div id="ecran" class="card" aria-live="polite"><p id="aide" hidden>Glisse pour changer de film</p><div id="scene"></div><div id="fiche"></div></div>
  <div class="act">
   <button id="retour" aria-label="Film précédent" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6l-6 6 6 6"/></svg></button>
   <button id="autre" class="main">Un autre film</button>
@@ -168,6 +168,7 @@ nav button[aria-current=page]{background:#e9f5ec;color:#0b2c1b}
 nav button[aria-current=page] span{display:inline}
 @media(min-width:680px){nav button span{display:inline}}
 </style>
+<div id="info" role="status"><span id="msg"></span><button id="undo" hidden>Annuler</button></div>
 <nav aria-label="Navigation">
  <button data-v="film" aria-label="Film"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8Z"/></svg><span>Film</span></button>
  <button data-v="liste" aria-label="Ma liste"><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4.500L6 20Z"/></svg><span>Ma liste</span></button>
@@ -350,7 +351,9 @@ function avance(){if(S.cur&&S.pos<S.hist.length-1){S.cur=S.hist[++S.pos];show()}
 const peutReculer=()=>S.cur?S.pos>0:S.pos>=0;
 function recule(){if(!peutReculer())return;if(S.cur)S.pos--;S.cur=S.hist[S.pos];show()}
 const actifs_=()=>(S.gen?1:0)+(S.dur?1:0)+MES.length;
-function say(t,u){$('msg').textContent=t||'';last=u||null;$('undo').hidden=!u}
+// Message court en bas : il s'efface seul, plus tard s'il propose d'annuler.
+let tsay;
+function say(t,u){clearTimeout(tsay);$('msg').textContent=t||'';last=u||null;$('undo').hidden=!u;if(t)tsay=setTimeout(()=>say(''),u?5000:2500)}
 const img=(p,w)=>/^\/[\w.-]+$/.test(p||'')?`<img class="ph" src="https://image.tmdb.org/t/p/${w}${p}" alt="" loading="lazy" onerror="this.remove()">`:'';
 // L'image du film ; un appui lance la bande-annonce au même endroit.
 function scene(f,qy){
@@ -413,6 +416,7 @@ function cat(){
  $('suite').hidden=o.length<=nb;affiches();
 }
 function vue(v){
+ if(v!==S.vue)say('');
  // Quitter la fiche arrête la bande-annonce.
  if(v!=='film'&&S.cur&&$('scene').querySelector('iframe'))show();
  S.vue=v;for(const x of ['film','liste','cat'])$('v-'+x).hidden=x!==v;
@@ -474,7 +478,7 @@ addEventListener('keydown',e=>{
  if(e.key==='ArrowRight'){say('');avance()}else if(e.key==='ArrowLeft'){say('');recule()}
 });
 $('plus').onclick=()=>{const f=S.cur,s=L()[f.k]?.s;mark(f,s==='voir'?null:'voir');say(s==='voir'?'Retiré de ta liste.':'Ajouté à ta liste.')};
-$('vu').onclick=()=>{const f=S.cur,av=L()[f.k]?.s||null;mark(f,'vu');avance();say('« '+f.t+' » ne sera plus proposé.',()=>{mark(f,av);S.pos=S.hist.lastIndexOf(f);S.cur=f;show()})};
+$('vu').onclick=()=>{const f=S.cur,av=L()[f.k]?.s||null;mark(f,'vu');avance();say('Marqué comme vu',()=>{mark(f,av);S.pos=S.hist.lastIndexOf(f);S.cur=f;show()})};
 $('cle').querySelector('form').onsubmit=async e=>{
  e.preventDefault();const k=$('k').value.trim();if(!k)return $('k').focus();
  $('kok').disabled=true;$('kok').textContent='Je vérifie...';$('err').textContent='';

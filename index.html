@@ -56,6 +56,7 @@ button:disabled{opacity:.5;cursor:default}
 .fig{display:flex;align-items:center;gap:14px}
 .fig b{font-weight:300;font-size:32px;line-height:1;white-space:nowrap}
 .fig span{color:var(--soft);font-size:14px;line-height:1.35}
+.ou{font-size:15px;color:var(--lime)}
 #fiche .l{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
 .act{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:8px}
 .act button{min-height:54px;padding-inline:8px;white-space:nowrap}
@@ -65,7 +66,7 @@ button:disabled{opacity:.5;cursor:default}
 .fil h3{font-size:15px;color:var(--soft);margin:14px 0 8px}
 @media(min-width:680px){
  #ecran{grid-template-columns:1.35fr 1fr;gap:14px;align-items:center}#fiche{padding:16px 10px}
- .fil{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}.fil h2,.fil #nb{grid-column:1/-1}
+ .fil{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}.fil h2,.fil #nb,.fil #pfb{grid-column:1/-1}
 }
 </style>
 <section class="view" id="v-film">
@@ -89,6 +90,8 @@ button:disabled{opacity:.5;cursor:default}
   <h2>Affiner</h2>
   <div><h3>Genre</h3><div id="gen" class="chips" role="group" aria-label="Genre"></div></div>
   <div><h3>Temps devant toi</h3><div id="dur" class="chips" role="group" aria-label="Durée"></div></div>
+  <div id="pfb" hidden><h3>Tes plateformes</h3><div id="pf" class="chips" role="group" aria-label="Tes plateformes"></div>
+   <p class="soft" id="pfn" style="margin-top:10px"></p></div>
   <p id="nb" class="soft" style="margin-top:14px"></p>
  </div>
 </section>
@@ -106,7 +109,7 @@ input{width:100%;background:var(--in);border:1px solid #ffffff3d;border-radius:1
 .row b{font-weight:500}
 .row button{padding-inline:14px;font-size:15px}
 .row .mini{position:relative;width:62px;height:86px;padding:0;border-radius:14px;overflow:hidden}.mini svg,.aff svg{width:100%;height:100%;display:block}
-#cgen{flex-wrap:nowrap;overflow-x:auto;margin:12px -18px 0;padding:4px 18px;scrollbar-width:none}#cgen button{flex:none}#cgen small{opacity:.75;font-size:14px}
+#cgen{flex-wrap:nowrap;overflow-x:auto;margin:12px -18px 0;padding:4px 18px;scrollbar-width:none}#cgen button{flex:none}#cgen small,#pf small{opacity:.75;font-size:14px}
 #cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:20px 12px;margin:16px 0 18px}
 .film{display:flex;flex-direction:column}.film .aff{position:relative;padding:0;border-radius:18px;overflow:hidden;aspect-ratio:2/3;width:100%}
 .film p{margin-top:8px;line-height:1.25}.film small{color:var(--soft);font-size:14px;margin:2px 0 8px}.film .tog{margin-top:auto;font-size:15px}
@@ -127,7 +130,7 @@ summary::-webkit-details-marker{display:none}summary span{color:var(--lime)}
  <div class="card" id="credit">
   <h2>À propos</h2>
   <p class="soft" id="etat" style="margin:6px 0 12px"></p><button id="chg"></button>
-  <div style="margin-top:18px"><img src="https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="TMDB" onerror="this.remove()"><p class="soft">This product uses the TMDB API but is not endorsed or certified by TMDB. Les affiches et les liens des bandes-annonces viennent de <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>.</p></div>
+  <div style="margin-top:18px"><img src="https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="TMDB" onerror="this.remove()"><p class="soft">This product uses the TMDB API but is not endorsed or certified by TMDB. Les affiches et les liens des bandes-annonces viennent de <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>. Les plateformes viennent de <a href="https://www.justwatch.com/fr" target="_blank" rel="noopener">JustWatch</a>.</p></div>
  </div>
 </section>
 
@@ -173,7 +176,10 @@ const BY={};
 async function charge(){const x=await fetch('films.json');if(!x.ok)throw 0;F=await x.json();for(const f of F)BY[f.k=key(f)]=f;
  // images.json est préparé par GitHub : avec lui, personne n'a besoin de clé.
  try{const y=await fetch('images.json');if(y.ok){const o=await y.json();Object.assign(T,o);pret=Object.keys(o).length>100}}catch(e){}
- reglage()}
+ try{const y=await fetch('plateformes.json');if(y.ok){const o=await y.json(),c={};OU=o.films||{};MAJ=String(o.maj||'');
+  for(const k in OU)if(BY[k])for(const n of OU[k])c[n]=(c[n]||0)+1;
+  PF=Object.entries(c).sort((a,b)=>b[1]-a[1])}}catch(e){}
+ plateformes();reglage()}
 
 const R=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
 const SC={
@@ -243,6 +249,17 @@ function art(f){
 
 // TMDB. T garde pour chaque film : id, p affiche, b image large, v vidéo YouTube, l langue de la vidéo.
 let cle='',T={},tw,pret=false;
+// Plateformes : OU donne pour chaque film les offres où il est inclus en France ; MES sont celles cochées.
+let OU={},MAJ='',PF=[],MES=[],toutes=false;
+try{const m=JSON.parse(localStorage.getItem('films-plateformes')||'[]');if(Array.isArray(m))MES=m.filter(x=>typeof x==='string')}catch(e){}
+const dispo=f=>!MES.length||!PF.length||(OU[f.k]||[]).some(n=>MES.includes(n));
+function plateformes(){
+ $('pfb').hidden=!PF.length;if(!PF.length)return;
+ const v=PF.filter(([n],i)=>toutes||i<10||MES.includes(n));
+ $('pf').innerHTML=[`<button data-n="" aria-pressed="${!MES.length}">Toutes</button>`,...v.map(([n,c])=>`<button data-n="${esc(n)}" aria-pressed="${MES.includes(n)}">${esc(n)} <small>${c}</small></button>`),...(PF.length>v.length?['<button data-plus="1">Plus de plateformes</button>']:[])].join('');
+ const d=MAJ.split('-').reverse().join('/');
+ $('pfn').textContent=`Films inclus dans l'abonnement ou gratuits en France. Données JustWatch du ${d}, vérifie avant de lancer ta soirée.`;
+}
 try{cle=localStorage.getItem('tmdb-cle')||'';T=JSON.parse(localStorage.getItem('tmdb-cache')||'{}');
  if(!(T._at>Date.now()-9e9))T={_at:Date.now()}}catch(e){T={_at:Date.now()}}
 const garde=()=>{clearTimeout(tw);tw=setTimeout(()=>{try{localStorage.setItem('tmdb-cache',JSON.stringify(T))}catch(e){}},600)};
@@ -294,7 +311,7 @@ function reglage(m){
  $('chg').textContent=cle?'Retirer la clé':'Ajouter la clé';
 }
 
-const S={vue:'film',cg:'',hum:'',gen:'',dur:'',cur:null,recents:[]};
+const S={vue:'film',cg:'',cp:false,hum:'',gen:'',dur:'',cur:null,recents:[]};
 let vus={},last=null;
 try{vus=JSON.parse(localStorage.getItem('films-listes')||'{}')}catch(e){}
 const L=()=>vus;
@@ -307,7 +324,7 @@ function mark(f,s){ // s : 'voir', 'vu' ou null
  keep();lists();
 }
 
-function pool(){const l=L();return F.filter(f=>(!S.hum||f.h.includes(S.hum))&&(!S.gen||f.g.includes(S.gen))&&(!S.dur||f.d<+S.dur)&&l[f.k]?.s!=='vu')}
+function pool(){const l=L();return F.filter(f=>(!S.hum||f.h.includes(S.hum))&&(!S.gen||f.g.includes(S.gen))&&(!S.dur||f.d<+S.dur)&&dispo(f)&&l[f.k]?.s!=='vu')}
 function next(){
  const p=pool();if(!p.length){S.cur=null;return show()}
  let c=p.filter(f=>!S.recents.includes(f.k)&&f.k!==S.cur?.k);
@@ -341,10 +358,10 @@ function show(){
  const f=S.cur;
  $('plus').disabled=$('vu').disabled=!f;
  if(!f){$('scene').innerHTML=art({i:'popcorn',t:'x'});$('fiche').innerHTML='<p class="t">Plus rien à proposer</p><p>Aucun film du catalogue ne correspond à ces choix, ou tu les as tous vus.</p><div class="l"><button id="raz" class="main">Effacer les filtres</button></div>';
-  $('raz').onclick=()=>{S.hum=S.gen=S.dur='';chips();next()};return sync()}
+  $('raz').onclick=()=>{S.hum=S.gen=S.dur='';MES=[];retiens();plateformes();chips();next()};return sync()}
  const q=encodeURIComponent(f.t),qy=encodeURIComponent(f.t+' '+(f.y||'')+' bande annonce VF');
  scene(f,qy);
- $('fiche').innerHTML=`<p class="t">${esc(f.t)}</p><div class="fig">${f.d?`<b>${hm(f.d)}</b>`:''}<span>${esc([f.y,f.r].filter(Boolean).join(', '))}<br>${esc((f.g||[]).map(g=>GEN[g]).filter(Boolean).join(', '))}</span></div><p>${esc(f.p)}</p><div class="l"><a class="btn" href="https://www.justwatch.com/fr/recherche?q=${q}" target="_blank" rel="noopener">Où le regarder</a><a class="btn" id="yt" href="https://www.youtube.com/results?search_query=${qy}" target="_blank" rel="noopener">Sur YouTube</a></div>`;
+ $('fiche').innerHTML=`<p class="t">${esc(f.t)}</p><div class="fig">${f.d?`<b>${hm(f.d)}</b>`:''}<span>${esc([f.y,f.r].filter(Boolean).join(', '))}<br>${esc((f.g||[]).map(g=>GEN[g]).filter(Boolean).join(', '))}</span></div><p>${esc(f.p)}</p>${OU[f.k]?`<p class="ou">Inclus sur ${esc(OU[f.k].join(', '))}</p>`:''}<div class="l"><a class="btn" href="https://www.justwatch.com/fr/recherche?q=${q}" target="_blank" rel="noopener">Où le regarder</a><a class="btn" id="yt" href="https://www.youtube.com/results?search_query=${qy}" target="_blank" rel="noopener">Sur YouTube</a></div>`;
  sync();
 }
 function sync(){
@@ -370,8 +387,8 @@ function lists(){
 let nb=24;
 function cat(){
  const q=norm($('q').value.trim()),l=L();
- $('cgen').innerHTML=[['','Tous',F.length],...Object.entries(GEN).map(([g,n])=>[g,n,F.filter(f=>f.g.includes(g)).length])].map(([g,n,c])=>`<button data-g="${g}" aria-pressed="${g===S.cg}">${n} <small>${c}</small></button>`).join('');
- const o=F.filter(f=>(!S.cg||f.g.includes(S.cg))&&(!q||norm([f.t,f.r,f.y,...f.g.map(g=>GEN[g])].join(' ')).includes(q))).sort((a,b)=>a.t.localeCompare(b.t,'fr'));
+ $('cgen').innerHTML=(MES.length&&PF.length?`<button data-p="1" aria-pressed="${S.cp}">Mes plateformes <small>${F.filter(dispo).length}</small></button>`:'')+[['','Tous',F.length],...Object.entries(GEN).map(([g,n])=>[g,n,F.filter(f=>f.g.includes(g)).length])].map(([g,n,c])=>`<button data-g="${g}" aria-pressed="${g===S.cg}">${n} <small>${c}</small></button>`).join('');
+ const o=F.filter(f=>(!S.cp||dispo(f))&&(!S.cg||f.g.includes(S.cg))&&(!q||norm([f.t,f.r,f.y,...f.g.map(g=>GEN[g])].join(' ')).includes(q))).sort((a,b)=>a.t.localeCompare(b.t,'fr'));
  $('cat').innerHTML=o.slice(0,nb).map(f=>`<div class="film"><button class="aff" data-a="go" data-k="${f.k}" aria-label="Ouvrir ${esc(f.t)}">${art(f)}</button><p>${esc(f.t)}</p><small>${f.y}, ${hm(f.d)}</small><button class="tog" data-k="${f.k}" aria-pressed="${l[f.k]?.s==='vu'}" aria-label="${esc(f.t)}, déjà vu">Déjà vu</button></div>`).join('')||'<p class="soft">Aucun film trouvé.</p>';
  $('suite').hidden=o.length<=nb;affiches();
 }
@@ -390,6 +407,14 @@ function chips(){
  }
 }
 for(const id of ['hum','gen','dur'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[id]=b.dataset.v;S.recents=[];say('');chips();next()};
+const retiens=()=>{try{localStorage.setItem('films-plateformes',JSON.stringify(MES))}catch(e){}};
+$('pf').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.plus){toutes=true;plateformes();return}
+ const n=b.dataset.n;MES=!n?[]:MES.includes(n)?MES.filter(x=>x!==n):[...MES,n];if(!MES.length)S.cp=false;
+ retiens();plateformes();[...$('pf').children].find(x=>x.dataset.n===n)?.focus({preventScroll:true});
+ S.recents=[];say('');cat();if(!S.cur||!dispo(S.cur))next();else sync();
+};
 $('autre').onclick=()=>{say('');next()};
 $('plus').onclick=()=>{const f=S.cur,s=L()[f.k]?.s;mark(f,s==='voir'?null:'voir');say(s==='voir'?'Retiré de ta liste.':'Ajouté à ta liste.')};
 $('vu').onclick=()=>{const f=S.cur,av=L()[f.k]?.s||null;mark(f,'vu');next();say('« '+f.t+' » ne sera plus proposé.',()=>{mark(f,av);S.cur=f;show()})};
@@ -410,7 +435,7 @@ const open_=f=>{S.cur=f;say('');show();vue('film');scrollTo(0,0)};
 const act=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,f={...L()[k],k};if(b.dataset.a==='go')return open_(f);mark(f,b.dataset.a==='vu'?'vu':null)};
 $('lvoir').onclick=$('lvu').onclick=act;
 $('cat').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=BY[b.dataset.k];if(b.dataset.a==='go')return open_(f);mark(f,L()[f.k]?.s==='vu'?null:'vu')};
-$('q').oninput=()=>{nb=24;cat()};$('cgen').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.cg=b.dataset.g;nb=24;const x=$('cgen').scrollLeft;cat();$('cgen').scrollLeft=x;$('cgen').querySelector('[aria-pressed=true]').focus({preventScroll:true})};$('suite').onclick=()=>{nb+=24;cat()};
+$('q').oninput=()=>{nb=24;cat()};$('cgen').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p)S.cp=!S.cp;else S.cg=b.dataset.g;nb=24;const x=$('cgen').scrollLeft;cat();$('cgen').scrollLeft=x;$('cgen').querySelector('[aria-pressed=true]').focus({preventScroll:true})};$('suite').onclick=()=>{nb+=24;cat()};
 async function start(){
  vue(S.vue);chips();
  for(const x of ['plus','vu','autre'])$(x).disabled=true;

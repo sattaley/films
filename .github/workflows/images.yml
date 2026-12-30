@@ -3,7 +3,7 @@ name: Images et bandes-annonces
 on:
   workflow_dispatch:
   schedule:
-    - cron: '17 4 3 * *'
+    - cron: '17 4 * * *'
   push:
     branches: [main]
     paths: [films.json, scripts/images.mjs]
@@ -28,7 +28,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add images.json 2>/dev/null || true
+          git add images.json plateformes.json 2>/dev/null || true
           if git diff --cached --quiet; then echo "Rien de nouveau."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

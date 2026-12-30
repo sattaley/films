@@ -13,6 +13,7 @@
 <style>
 :root{--bg:#04170d;--card:#ffffff17;--in:#ffffff14;--line:#ffffff1f;--ink:#fff;--soft:#c3d8ca;--lime:#d8ee35;--blue:#1c70d6;--sky:#8cc6ff;--org:#ff9a62;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html{overflow-anchor:none}
 body{margin:0;min-height:100vh;background:radial-gradient(120% 300px at 100% -40px,#b9d322 0,#5f9425 28%,#1d5a2f99 58%,#0000 100%) no-repeat,linear-gradient(#0d3f27,#072819 420px,#04170d 900px) no-repeat,var(--bg);color:var(--ink);font:400 16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;color-scheme:dark}
 h1,h2,h3,p{margin:0;font-weight:400}
 h1{font-size:clamp(32px,5vw,42px);line-height:1.08;font-weight:300;max-width:9.5em;text-wrap:balance}
@@ -375,10 +376,12 @@ function cat(){
  $('suite').hidden=o.length<=nb;affiches();
 }
 function vue(v){
+ // Quitter la fiche arrête la bande-annonce.
+ if(v!=='film'&&S.cur&&$('scene').querySelector('iframe'))show();
  S.vue=v;for(const x of ['film','liste','cat'])$('v-'+x).hidden=x!==v;
  for(const b of document.querySelectorAll('nav button'))b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
 }
-document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){vue(b.dataset.v);scrollTo(0,0)}};
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){vue(b.dataset.v);scrollTo(0,0);requestAnimationFrame(()=>scrollTo(0,0))}};
 function chips(){
  for(const [id,o,tout] of [['hum',HUM,"Peu importe"],['gen',GEN,'Tous'],['dur',DUR,'Peu importe']]){
   const e=$(id);

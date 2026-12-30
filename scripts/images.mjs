@@ -46,8 +46,9 @@ function video(q) {
 
 // Une même plateforme a plusieurs offres (avec pub, etc.) ; les chaînes en option d'Amazon ou d'Apple sont ignorées.
 function plateforme(n) {
+  if (/^cin[eé]\+ ocs/i.test(n)) return 'Ciné+ OCS';
   if (/channel/i.test(n)) return null;
-  return n.replace(/\s+(basic |standard )?with ads$/i, '').replace(/\s+plus$/i, '+').replace(/^Amazon Prime Video$/, 'Prime Video').trim();
+  return n.replace(/\s+(basic |standard )?with ads$/i, '').replace(/\s+premium$/i, '').replace(/\s+plus$/i, '+').replace(/^Amazon Prime Video$/, 'Prime Video').trim();
 }
 
 const films = JSON.parse(await readFile('films.json', 'utf8'));

@@ -38,8 +38,7 @@ async function trouve(f) {
   }
 }
 
-async function video(id) {
-  const q = await tmdb('movie/' + id + '/videos', { language: 'fr-FR', include_video_language: 'fr,en' });
+function video(q) {
   const pts = x => (x.type === 'Trailer' ? 4 : 0) + (x.iso_639_1 === 'fr' ? 8 : 0) + (x.official ? 1 : 0);
   return (q.results || []).filter(x => x.site === 'YouTube' && /^(Trailer|Teaser)$/.test(x.type) && /^[\w-]{6,20}$/.test(x.key))
     .sort((a, b) => pts(b) - pts(a))[0];
@@ -48,7 +47,7 @@ async function video(id) {
 const films = JSON.parse(await readFile('films.json', 'utf8'));
 let avant = {};
 try { avant = JSON.parse(await readFile('images.json', 'utf8')); } catch {}
-const apres = {}, sans = [], rates = [];
+const apres = {}, sans = [], rates = [], doutes = [];
 const file = [...films];
 await Promise.all(Array.from({ length: 6 }, async () => {
   for (let f; (f = file.shift());) {
@@ -56,7 +55,13 @@ await Promise.all(Array.from({ length: 6 }, async () => {
     try {
       const m = await trouve(f);
       if (!m) { sans.push(f.t); continue; }
-      const v = await video(m.id);
+      const d = await tmdb('movie/' + m.id, { language: 'fr-FR', append_to_response: 'videos,credits', include_video_language: 'fr,en' });
+      const v = video(d.videos || {});
+      // Contrôle : un réalisateur différent ou une durée très éloignée signale un mauvais film.
+      const real = (d.credits?.crew || []).filter(x => x.job === 'Director').map(x => x.name);
+      const memeReal = real.some(n => plat(f.r).includes(plat(n.split(' ').pop())) || plat(f.r).includes(plat(n.split(' ')[0])));
+      const ecart = d.runtime ? Math.abs(d.runtime - f.d) : 0;
+      if (!memeReal || ecart > 5) doutes.push(`${memeReal ? 'durée' : 'RÉALISATEUR'} | ${f.t} (${f.y}, ${f.d} min, ${f.r}) -> ${d.title} (${(d.release_date || '').slice(0, 4)}, ${d.runtime} min, ${real.join(', ')}) n° ${m.id}`);
       apres[k] = { id: m.id, p: m.poster_path || null, b: m.backdrop_path || null, v: v ? v.key : null, ...(v ? { l: v.iso_639_1 } : {}) };
     } catch (e) { rates.push(f.t); if (avant[k]) apres[k] = avant[k]; }
   }
@@ -66,4 +71,5 @@ await writeFile('images.json', '{\n' + Object.keys(apres).sort().map(k => JSON.s
 const n = Object.values(apres);
 console.log(`Films : ${films.length}. Affiches : ${n.filter(x => x.p).length}. Bandes-annonces : ${n.filter(x => x.v).length}, dont VF : ${n.filter(x => x.l === 'fr').length}.`);
 if (sans.length) console.log('Introuvables : ' + sans.join(' ; '));
+if (doutes.length) console.log('À vérifier :\n' + doutes.sort().join('\n'));
 if (rates.length) console.log('En échec : ' + rates.join(' ; '));

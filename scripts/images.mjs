@@ -92,3 +92,86 @@ console.log(`Films : ${films.length}. Affiches : ${n.filter(x => x.p).length}. B
 if (sans.length) console.log('Introuvables : ' + sans.join(' ; '));
 if (doutes.length) console.log('À vérifier :\n' + doutes.sort().join('\n'));
 if (rates.length) console.log('En échec : ' + rates.join(' ; '));
+
+// ---------------------------------------------------------------------------
+// Suite du catalogue : films connus et bien notés pris sur TMDB, écrits dans auto.json.
+// Les films de films.json, choisis à la main, ne sont jamais remplacés.
+const CIBLE = 3000;
+const jour = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+const dejaIds = new Set(n.map(x => x.id)), dejaCles = new Set(films.map(key));
+let ancienne = [];
+try { ancienne = JSON.parse(await readFile('auto.json', 'utf8')).films; } catch {}
+const connus = new Set(ancienne.map(f => f.id));
+
+const candidats = new Map();
+async function decouvre(q, pages, bonus) {
+  const base = { language: 'fr-FR', region: 'FR', include_adult: 'false', include_video: 'false', sort_by: 'vote_count.desc', without_genres: '99,10770', 'primary_release_date.lte': jour(20), ...q };
+  const liste = Array.from({ length: pages }, (_, i) => i + 1);
+  await Promise.all(Array.from({ length: 5 }, async () => {
+    for (let p; (p = liste.shift());) {
+      let a; try { a = await tmdb('discover/movie', { ...base, page: p }); } catch { continue; }
+      if (p >= a.total_pages) liste.length = 0;
+      for (const m of a.results || []) {
+        if (dejaIds.has(m.id) || !m.overview || !m.poster_path || !m.release_date) continue;
+        const c = candidats.get(m.id) || { m, s: Math.log10(m.vote_count + 1) * (m.vote_average / 7) + (connus.has(m.id) ? .5 : 0) };
+        c.s += bonus; candidats.set(m.id, c);
+      }
+    }
+  }));
+}
+await decouvre({ watch_region: 'FR', with_watch_monetization_types: 'flatrate|free|ads', 'vote_count.gte': 300, 'vote_average.gte': 6.2 }, 130, .7);
+await decouvre({ 'vote_count.gte': 1200, 'vote_average.gte': 6.4 }, 110, 0);
+await decouvre({ 'vote_count.gte': 80, 'vote_average.gte': 6.3, 'primary_release_date.gte': jour(540) }, 15, .6);
+await decouvre({ with_original_language: 'fr', 'vote_count.gte': 150, 'vote_average.gte': 6 }, 30, .4);
+
+const GENRE = { 878: 'sf', 18: 'dr', 53: 'th', 9648: 'th', 80: 'th', 28: 'ac', 35: 'co', 16: 'an', 27: 'ho', 12: 'av', 14: 'av', 37: 'av', 10749: 'dr', 36: 'dr', 10752: 'dr' };
+function classe(d) {
+  const G = (d.genres || []).map(x => x.id), a = x => G.includes(x), mots = (d.keywords?.keywords || []).map(x => x.name).join(' | ').toLowerCase(), m = r => r.test(mots);
+  let g = [...new Set(G.map(x => GENRE[x]).filter(Boolean))];
+  for (const x of ['ho', 'an']) if (g.includes(x)) g = [x, ...g.filter(y => y !== x)];
+  const h = [];
+  if (a(35) && !a(27)) h.push('rire');
+  if (a(27) || (a(53) && !a(28) && !a(12)) || m(/serial killer|psychological thriller|haunt|suspense/)) h.push('fris');
+  if (a(28) || a(10752) || m(/survival|martial arts|heist|car race|boxing/)) h.push('adre');
+  if (a(12) || a(14) || a(37) || (a(878) && !a(53)) || (a(16) && !a(18))) h.push('evad');
+  if (m(/philosoph|existential|dystopia|time travel|artificial intelligence|courtroom|politic|psycholog|memory|social|racism|investigat|surreal|moral|journalis/) || a(9648) || a(36)) h.push('refl');
+  if (a(10749) || (a(18) && !a(53) && !a(27)) || m(/friendship|loss of|grief|coming of age|father son|mother daughter|dying|terminal illness/)) h.push('emu');
+  return { g: g.slice(0, 2), h: (h.length ? h : [a(18) ? 'emu' : 'evad']).slice(0, 3) };
+}
+// Résumé court : des phrases entières tant que ça tient, sinon une coupe propre.
+function court(t) {
+  t = t.replace(/\s+/g, ' ').replace(/\s*[—–]\s*/g, ', ').trim();
+  let r = '';
+  for (const p of t.match(/[^.!?…]+(?:[.!?…]+(?=\s|$)|$)|[^.!?…]*[.!?…]+/g) || [t]) { if ((r + p).length > 165) break; r += p; }
+  r = r.trim();
+  if (r.length >= 45) return r;
+  if (t.length <= 165) return t;
+  const c = t.slice(0, 155); return c.slice(0, c.lastIndexOf(' ')).replace(/[\s,;:(]+$/, '') + '…';
+}
+
+const choisis = [...candidats.values()].sort((a, b) => b.s - a.s).slice(0, Math.round((CIBLE - films.length) * 1.12)), suite = [], cles = new Set(dejaCles);
+const attente = [...choisis];
+await Promise.all(Array.from({ length: 8 }, async () => {
+  for (let c; (c = attente.shift());) {
+    try {
+      const d = await tmdb('movie/' + c.m.id, { language: 'fr-FR', append_to_response: 'videos,credits,keywords,watch/providers', include_video_language: 'fr,en' });
+      const r = (d.credits?.crew || []).filter(x => x.job === 'Director').map(x => x.name).slice(0, 2).join(' et ');
+      if (!r || !d.runtime || d.runtime < 65 || !d.overview || d.adult) continue;
+      const { g, h } = classe(d); if (!g.length) continue;
+      const v = video(d.videos || {}), fr = d['watch/providers']?.results?.FR || {}, o = [...new Set([...(fr.flatrate || []), ...(fr.free || []), ...(fr.ads || [])].map(x => plateforme(x.provider_name)).filter(Boolean))].sort();
+      suite.push({ s: c.s, f: { t: d.title.trim(), y: +d.release_date.slice(0, 4), d: d.runtime, r, g, h, p: court(d.overview), id: d.id, a: d.poster_path, ...(d.backdrop_path ? { b: d.backdrop_path } : {}), ...(v ? { v: v.key, l: v.iso_639_1 } : {}), ...(o.length ? { o } : {}) } });
+    } catch { const x = ancienne.find(f => f.id === c.m.id); if (x) suite.push({ s: c.s, f: x }); }
+  }
+}));
+const auto = [];
+for (const { f } of suite.sort((a, b) => b.s - a.s)) {
+  const k = key(f); if (cles.has(k) || auto.length >= CIBLE - films.length) continue;
+  cles.add(k); auto.push(f);
+}
+if (auto.length < ancienne.length / 2) { console.log('::warning::Suite du catalogue incomplète, auto.json n\'est pas modifié.'); process.exit(0); }
+auto.sort((a, b) => a.id - b.id);
+await writeFile('auto.json', '{"maj":"' + jour(0) + '","films":[\n' + auto.map(x => JSON.stringify(x)).join(',\n') + '\n]}\n');
+const parGroupe = f => tri(auto.flatMap(f).reduce((o, x) => (o[x] = (o[x] || 0) + 1, o), {}));
+console.log(`SUITE : ${candidats.size} candidats, ${auto.length} films ajoutés, total ${films.length + auto.length}. Avec bande-annonce : ${auto.filter(x => x.v).length}, VF : ${auto.filter(x => x.l === 'fr').length}. Inclus quelque part : ${auto.filter(x => x.o).length}.`);
+console.log('SUITE genres : ' + parGroupe(x => x.g) + '\nSUITE humeurs : ' + parGroupe(x => x.h) + '\nSUITE plateformes : ' + parGroupe(x => x.o || []));
+for (let i = 0; i < 25; i++) { const x = auto[Math.floor((i + .5) * auto.length / 25)]; console.log(`SUITE exemple | ${x.t} (${x.y}, ${x.d} min, ${x.r}) [${x.g}] [${x.h}] ${x.p}`); }

@@ -409,6 +409,14 @@ function dominantes(d){
  const L=B.filter(k=>k[0]).sort((a,b)=>b[0]-a[0]),un=t(L[0]),loin=L.slice(1).find(k=>{const e=Math.abs(t(k)[0]-un[0]);return Math.min(e,360-e)>40&&k[0]>L[0][0]*.18});
  return[un,loin?t(loin):[(un[0]+28)%360,un[1]*.8]];
 }
+// Une couleur par genre [angle, saturation] : la même dans la barre de « Ma liste » et dans la lumière.
+const COULEUR={sf:[188,.85],dr:[222,.85],th:[268,.8],ac:[24,.95],co:[47,.95],an:[322,.8],ho:[356,.85],av:[146,.6]};
+const teinteG=g=>`hsl(${COULEUR[g][0]} ${COULEUR[g][1]*100}% 62%)`;
+// Tes genres du plus au moins présent, films à voir et déjà vus ; le deuxième genre d'un film compte pour moitié.
+function mesGenres(){
+ const c={};for(const f of Object.values(L()))(f.g||[]).slice(0,2).forEach((g,i)=>{if(COULEUR[g])c[g]=(c[g]||0)+(i?.5:1)});
+ return Object.entries(c).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+}
 let tlum=0;
 function eclaire(c,force=1){ // c : deux ou trois teintes [angle, saturation], ou rien pour la lumière citron
  const [a,b]=lub.children,neuf=a.classList.contains('on')?b:a,vieux=neuf===a?b:a,h=([x,s],l,o=1)=>`hsl(${x.toFixed()} ${(s*100).toFixed()}% ${l}% / ${(o*force).toFixed(2)})`;
@@ -420,10 +428,10 @@ function eclaire(c,force=1){ // c : deux ou trois teintes [angle, saturation], o
 function ambiance(){
  const n=++tlum,f=S.vue==='film'&&S.cur;
  if(f)return teinte(f).then(c=>{if(n===tlum)eclaire(c)});
- // Ma liste : les couleurs des derniers films « à voir », en plus doux. Le catalogue reste calme.
- const l=S.vue==='liste'?Object.entries(L()).filter(([,x])=>x.s==='voir').sort((a,b)=>b[1].at-a[1].at).slice(0,3).map(([k])=>({k})):[];
- if(!l.length)return eclaire();
- Promise.all(l.map(teinte)).then(t=>{if(n!==tlum)return;t=t.filter(Boolean);eclaire(t.length>1?t.map(c=>c[0]):t[0],.62)});
+ // Ma liste : la couleur de ton genre dominant, puis celle du deuxième. Le catalogue reste calme.
+ const [a,b]=S.vue==='liste'?mesGenres():[];
+ if(!a)return eclaire();
+ eclaire([COULEUR[a],COULEUR[b||a],COULEUR[a]],.72);
 }
 const cine=o=>document.body.classList.toggle('cine',!!o);
 // Petit éclat de lumière qui part du bouton touché.
@@ -538,10 +546,9 @@ function lists(){
  $('nvu').textContent=u.length;$('nvoir').textContent=v.length||'';
  const m=u.reduce((n,[,f])=>n+(+f.d||0),0),c={};$('tps').textContent=m?hm(m):'0 h';
  for(const [,f] of u){const g=GEN[f.g?.[0]]?f.g[0]:'dr';c[g]=(c[g]||0)+1}
- const e=Object.entries(c).sort((a,b)=>b[1]-a[1]),t=e.slice(0,3).map(([g,n])=>[GEN[g],n]),z=e.slice(3).reduce((n,x)=>n+x[1],0);if(z)t.push(['Autres',z]);
- const K=['#d8ee35','#3f9bf7','#ff9a62','#9db8a7'];
- $('barre').innerHTML=(t.length?t:[['',1]]).map(([,n],i)=>`<i style="flex:${n};background:${t.length?K[i]:'#ffffff24'}"></i>`).join('');
- $('leg').innerHTML=t.map(([g,n],i)=>`<span><i style="background:${K[i]}"></i>${g} ${n}</span>`).join('')||'Marque tes films vus pour voir tes genres préférés.';
+ const e=Object.entries(c).sort((a,b)=>b[1]-a[1]),t=e.slice(0,3).map(([g,n])=>[GEN[g],n,teinteG(g)]),z=e.slice(3).reduce((n,x)=>n+x[1],0);if(z)t.push(['Autres',z,'#9db8a7']);
+ $('barre').innerHTML=(t.length?t:[['',1,'#ffffff24']]).map(([,n,k])=>`<i style="flex:${n};background:${k}"></i>`).join('');
+ $('leg').innerHTML=t.map(([g,n,k])=>`<span><i style="background:${k}"></i>${g} ${n}</span>`).join('')||'Marque tes films vus pour voir tes genres préférés.';
  $('lvu').innerHTML=court(u,'lvu').map(([k,f])=>`<div class="row"><button class="mini" data-a="go" data-k="${esc(k)}" aria-label="Ouvrir ${esc(f.t)}">${art({...f,k})}</button><div><b>${esc(f.t)}</b><small>${esc([f.y,hm(f.d)].filter(Boolean).join(', '))}</small><small>${esc(f.r)}</small></div><button data-a="x" data-k="${esc(k)}" class="croix" aria-label="Retirer ${esc(f.t)} des films vus">${CROIX}</button></div>`).join('')+tout(u,'lvu')||'<p class="soft" style="padding-bottom:14px">Aucun film marqué comme vu pour le moment.</p>';
  sync();affiches();if(S.vue==='liste')ambiance();
 }

@@ -88,8 +88,14 @@ button:active:not(:disabled),.btn:active{transform:scale(.95)}
 #aide{display:none}@media(pointer:coarse){#aide{display:block;position:absolute;z-index:1;top:18px;left:0;right:0;margin:auto;width:max-content;padding:4px 14px;border-radius:99px;background:#04170dd9;font-size:15px;pointer-events:none}}
 @media(max-width:679px){#v-film{gap:10px}h1{font-size:28px}#fiche{min-height:0;padding-bottom:4px}main{padding-top:16px}}
 /* Hauteur stable : les boutons ne montent et ne descendent plus d'un film à l'autre. */
-@media(max-width:679px) and (min-height:740px){#fiche{min-height:264px}}
-@media(max-width:679px) and (min-height:776px){#fiche{min-height:291px}}
+@media(max-width:679px){
+ main{padding-top:12px}#v-film{gap:8px}#fiche{gap:8px}#fiche .t{font-size:26px}#fiche .t.l2{font-size:21px}#fiche .t.l3{font-size:18px}
+ #fiche .res,#fiche .ou,#fiche .t{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+ #fiche .t{-webkit-line-clamp:2}#fiche .res{-webkit-line-clamp:3;font-size:15px;line-height:1.48}#fiche .ou{-webkit-line-clamp:1;line-height:1.4}
+ #fiche.tout-lire :is(.res,.ou,.t){-webkit-line-clamp:none}
+ .fig b{font-size:28px}.fig span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-width:679px) and (min-height:700px){#fiche{min-height:272px}}
 dialog{border:1px solid var(--line);border-radius:28px;padding:0;margin:auto;width:min(620px,calc(100% - 32px));max-height:86vh;background:#0b2e1c;color:#fff;overflow:auto;overscroll-behavior:contain}
 dialog::backdrop{background:#020d07b8;animation:voile .22s}
 dialog[open]{animation:pose .24s cubic-bezier(.2,.8,.2,1)}dialog.sort{animation:enleve .16s ease-in forwards}dialog.sort::backdrop{animation:devoile .16s forwards}
@@ -102,7 +108,7 @@ dialog[open]{animation:pose .24s cubic-bezier(.2,.8,.2,1)}dialog.sort{animation:
 .act{display:grid;grid-template-columns:54px 1.5fr 1fr 1fr;gap:8px}#retour{padding:0}
 .act button{min-height:54px;padding-inline:8px;white-space:nowrap}
 #plus{background:var(--blue)}#plus[aria-pressed=true]{background:#e9f5ec;color:#0b2c1b}
-#ecran{position:relative}#info{position:fixed;z-index:3;left:0;right:0;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 72px);margin:auto;width:max-content;max-width:calc(100% - 32px);display:flex;align-items:center;gap:4px;font-size:15px;line-height:1.3;background:#062216;border:1px solid #ffffff3d;border-radius:99px;padding:0 18px;min-height:44px;box-shadow:0 6px 20px #0007;animation:monte .2s ease-out}#info:has(#msg:empty){display:none}#info:has(#undo:not([hidden])){padding-right:4px}@keyframes monte{from{opacity:0;transform:translateY(10px)}}
+#ecran{position:relative}#info{position:fixed;z-index:3;left:0;right:0;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 72px);margin:auto;width:max-content;max-width:calc(100% - 32px);display:flex;align-items:center;gap:4px;font-size:15px;line-height:1.3;background:#062216;border:1px solid #ffffff3d;border-radius:99px;padding:0 18px;min-height:44px;box-shadow:0 6px 20px #0007;animation:monte .2s ease-out}#info:has(#msg:empty){display:none}#info:has(#undo:not([hidden])){padding-right:4px}@keyframes monte{from{opacity:0;transform:translateY(10px)}}
 #info button{background:none;text-decoration:underline;padding:8px}
 .fil h3{font-size:15px;color:var(--soft);margin:14px 0 8px}
 @media(min-width:680px){
@@ -166,7 +172,7 @@ summary::-webkit-details-marker{display:none}summary span{color:var(--lime)}
  <div class="card" id="credit">
   <h2>À propos</h2>
   <p class="soft" id="etat" style="margin:6px 0 12px"></p><button id="chg"></button>
-  <div style="margin-top:18px"><img src="https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="TMDB" onerror="this.remove()"><p class="soft">This product uses the TMDB API but is not endorsed or certified by TMDB. Les affiches et les liens des bandes-annonces viennent de <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>. Les plateformes viennent de <a href="https://www.justwatch.com/fr" target="_blank" rel="noopener">JustWatch</a>.</p></div>
+  <div style="margin-top:18px"><img src="https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="TMDB" onerror="this.remove()"><p class="soft">This product uses the TMDB API but is not endorsed or certified by TMDB. Les affiches, les bandes-annonces et une partie des résumés viennent de <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>. Les plateformes viennent de <a href="https://www.justwatch.com/fr" target="_blank" rel="noopener">JustWatch</a>.</p></div>
  </div>
 </section>
 
@@ -192,7 +198,7 @@ summary::-webkit-details-marker{display:none}summary span{color:var(--lime)}
 </div></dialog>
 
 <style>
-nav{position:fixed;inset:auto 0 max(14px,env(safe-area-inset-bottom)) 0;margin:auto;width:max-content;max-width:calc(100% - 24px);display:flex;gap:6px;padding:6px;border-radius:99px;background:#164a30;border:1px solid #ffffff2e;box-shadow:0 8px 28px #0008}
+nav{position:fixed;inset:auto 0 max(10px,env(safe-area-inset-bottom)) 0;margin:auto;width:max-content;max-width:calc(100% - 24px);display:flex;gap:6px;padding:6px;border-radius:99px;background:#164a30;border:1px solid #ffffff2e;box-shadow:0 8px 28px #0008}
 nav{--l:132px;--p:50px;--i:0}
 nav::before{content:"";position:absolute;left:6px;top:6px;height:50px;width:var(--l);border-radius:99px;background:#e9f5ec;transform:translateX(calc(var(--i)*(var(--p) + 6px)));transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 nav button{position:relative;height:50px;width:var(--p);padding:0;gap:0;overflow:hidden;transition:width .28s cubic-bezier(.2,.8,.2,1),color .2s,background-color .2s,transform .14s}
@@ -221,12 +227,24 @@ let F=[];
 const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const key=f=>(norm(f.t).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+f.y).slice(0,120);
 const BY={};
+const comptePF=()=>{const c={};for(const k in OU)if(BY[k])for(const n of OU[k])c[n]=(c[n]||0)+1;PF=Object.entries(c).sort((a,b)=>b[1]-a[1])};
+// La suite du catalogue arrive après l'ouverture, pour que l'appli démarre aussi vite.
+let ordre=null,catARefaire=false;
+async function suite(){
+ let o;try{const y=await fetch('auto.json');if(!y.ok)return;o=await y.json()}catch(e){return}
+ for(const f of o.films||[]){
+  const k=key(f);if(BY[k])continue;
+  T[k]={id:f.id,p:f.a,b:f.b,v:f.v||null,l:f.l};if(f.o)OU[k]=f.o;
+  F.push(BY[k]={k,t:f.t,y:f.y,d:f.d,r:f.r,g:f.g,h:f.h,p:f.p,i:'',auto:1});
+ }
+ ordre=null;comptePF();plateformes();$('ncat').textContent=nombre(F.length)+' films';lists();
+ if(S.vue==='cat'&&(scrollY>200||$('q').value))catARefaire=true;else cat();
+ if(!S.cur&&pool().length)next();
+}
 async function charge(){const x=await fetch('films.json');if(!x.ok)throw 0;F=await x.json();for(const f of F)BY[f.k=key(f)]=f;
  // images.json est préparé par GitHub : avec lui, personne n'a besoin de clé.
  try{const y=await fetch('images.json');if(y.ok){const o=await y.json();Object.assign(T,o);pret=Object.keys(o).length>100}}catch(e){}
- try{const y=await fetch('plateformes.json');if(y.ok){const o=await y.json(),c={};OU=o.films||{};MAJ=String(o.maj||'');
-  for(const k in OU)if(BY[k])for(const n of OU[k])c[n]=(c[n]||0)+1;
-  PF=Object.entries(c).sort((a,b)=>b[1]-a[1])}}catch(e){}
+ try{const y=await fetch('plateformes.json');if(y.ok){const o=await y.json();OU=o.films||{};MAJ=String(o.maj||'');comptePF()}}catch(e){}
  plateformes();reglage()}
 
 const R=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
@@ -411,6 +429,7 @@ function eclat(b,c){
  anime(e,[{opacity:.9,transform:'scale(.3)'},{opacity:0,transform:'scale(1.7)'}],560).onfinish=()=>e.remove();
 }
 
+const nombre=n=>n.toLocaleString('fr-FR');
 const S={y:{},prep:null,vue:'film',cg:'',cp:false,hum:'',gen:'',dur:'',cur:null,recents:[],hist:[],pos:-1};
 let vus={},last=null;
 try{vus=JSON.parse(localStorage.getItem('films-listes')||'{}')}catch(e){}
@@ -429,6 +448,8 @@ function next(){
  const d=S.prep;S.prep=null;va(d&&d!==S.cur&&p.includes(d)?d:tire(p));
 }
 function tire(p){
+ // Presque une fois sur deux, un film du catalogue choisi à la main.
+ const main=p.filter(f=>!f.auto);if(main.length>5&&main.length<p.length&&Math.random()<.45)p=main;
  let c=p.filter(f=>!S.recents.includes(f.k)&&f.k!==S.cur?.k);
  if(!c.length){S.recents=[];c=p.filter(f=>f.k!==S.cur?.k);if(!c.length)c=p}
  const f=c[Math.random()*c.length|0];S.recents.push(f.k);return f;
@@ -478,6 +499,10 @@ function affiches(){
   T[f.k]?pose(T[f.k]):cle&&trouve(f).then(pose);
  }
 }
+// Tes plateformes d'abord, puis celles qui ont le plus de films.
+const ranges=l=>{const o=PF.map(x=>x[0]),v=n=>(MES.includes(n)?-1e3:0)+o.indexOf(n);return[...l].sort((a,b)=>v(a)-v(b))};
+// Toucher le résumé l'affiche en entier.
+$('fiche').onclick=e=>{if(e.target.closest('.res,.ou,.t'))$('fiche').classList.toggle('tout-lire')};
 function show(){
  cine(false);ambiance();
  const f=S.cur;
@@ -486,7 +511,8 @@ function show(){
   $('raz').onclick=()=>{S.hum=S.gen=S.dur='';MES=[];retiens();plateformes();chips();next()};return sync()}
  const q=encodeURIComponent(f.t),qy=encodeURIComponent(f.t+' '+(f.y||'')+' bande annonce VF');
  scene(f,qy);
- $('fiche').innerHTML=`<p class="t">${esc(f.t)}</p><div class="fig">${f.d?`<b>${hm(f.d)}</b>`:''}<span>${esc([f.y,f.r].filter(Boolean).join(', '))}<br>${esc((f.g||[]).map(g=>GEN[g]).filter(Boolean).join(', '))}</span></div><p>${esc(f.p)}</p>${OU[f.k]?`<p class="ou">Inclus sur ${esc(OU[f.k].join(', '))}</p>`:''}<div class="l"><a class="btn" href="https://www.justwatch.com/fr/recherche?q=${q}" target="_blank" rel="noopener">Où le regarder</a><a class="btn" id="yt" href="https://www.youtube.com/results?search_query=${qy}" target="_blank" rel="noopener">Sur YouTube</a></div>`;
+ $('fiche').className='';
+ $('fiche').innerHTML=`<p class="t${f.t.length>52?' l3':f.t.length>34?' l2':''}">${esc(f.t)}</p><div class="fig">${f.d?`<b>${hm(f.d)}</b>`:''}<span>${esc([f.y,f.r].filter(Boolean).join(', '))}<br>${esc((f.g||[]).map(g=>GEN[g]).filter(Boolean).join(', '))}</span></div><p class="res">${esc(f.p)}</p>${OU[f.k]?`<p class="ou">Inclus sur ${esc(ranges(OU[f.k]).join(', '))}</p>`:''}<div class="l"><a class="btn" href="https://www.justwatch.com/fr/recherche?q=${q}" target="_blank" rel="noopener">Où le regarder</a><a class="btn" id="yt" href="https://www.youtube.com/results?search_query=${qy}" target="_blank" rel="noopener">Sur YouTube</a></div>`;
  sync();prepare();
 }
 function sync(){
@@ -494,7 +520,7 @@ function sync(){
  $('plus').textContent=s==='voir'?'Ajouté':'À voir';$('plus').setAttribute('aria-pressed',s==='voir');
  for(const b of document.querySelectorAll('#cat .tog'))b.setAttribute('aria-pressed',l[b.dataset.k]?.s==='vu');
  const nf=actifs_();$('nf').textContent=nf;$('nf').hidden=!nf;$('ouvre').setAttribute('aria-label',nf?'Filtres, '+nf+' actifs':'Filtres');$('efface').disabled=!nf;$('retour').disabled=!peutReculer();
- const n=pool().length;$('nb').textContent=n>1?'Voir les '+n+' films':n?'Voir le seul film':'Aucun film';
+ const n=pool().length;$('nb').textContent=n>1?'Voir les '+nombre(n)+' films':n?'Voir le seul film':'Aucun film';
 }
 // Listes courtes : 4 films visibles, puis « Voir tout ».
 const CROIX='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
@@ -518,8 +544,10 @@ function lists(){
 let nb=24;
 function cat(suite){
  const q=norm($('q').value.trim()),l=L();
- if(!suite)$('cgen').innerHTML=(MES.length&&PF.length?`<button data-p="1" aria-pressed="${S.cp}">Mes plateformes <small>${F.filter(dispo).length}</small></button>`:'')+[['','Tous',F.length],...Object.entries(GEN).map(([g,n])=>[g,n,F.filter(f=>f.g.includes(g)).length])].map(([g,n,c])=>`<button data-g="${g}" aria-pressed="${g===S.cg}">${n} <small>${c}</small></button>`).join('');
- const o=F.filter(f=>(!S.cp||dispo(f))&&(!S.cg||f.g.includes(S.cg))&&(!q||norm([f.t,f.r,f.y,...f.g.map(g=>GEN[g])].join(' ')).includes(q))).sort((a,b)=>a.t.localeCompare(b.t,'fr'));
+ if(!suite)$('cgen').innerHTML=(MES.length&&PF.length?`<button data-p="1" aria-pressed="${S.cp}">Mes plateformes <small>${F.filter(dispo).length}</small></button>`:'')+[['','Tous',F.length],...Object.entries(GEN).map(([g,n])=>[g,n,F.filter(f=>f.g.includes(g)).length])].map(([g,n,c])=>`<button data-g="${g}" aria-pressed="${g===S.cg}">${n} <small>${nombre(c)}</small></button>`).join('');
+ catARefaire=false;
+ if(!ordre){const c=new Intl.Collator('fr',{numeric:true});ordre=[...F].sort((a,b)=>c.compare(a.t,b.t));for(const f of ordre)f.x=norm([f.t,f.r,f.y,...f.g.map(g=>GEN[g])].join(' '))}
+ const o=ordre.filter(f=>(!S.cp||dispo(f))&&(!S.cg||f.g.includes(S.cg))&&(!q||f.x.includes(q)));
  const carte=f=>`<div class="film"><button class="aff" data-a="go" data-k="${f.k}" aria-label="Ouvrir ${esc(f.t)}">${art(f)}</button><p>${esc(f.t)}</p><small>${f.y}, ${hm(f.d)}</small><button class="tog" data-k="${f.k}" aria-pressed="${l[f.k]?.s==='vu'}" aria-label="${esc(f.t)}, déjà vu">Déjà vu</button></div>`;
  if(suite){const n=$('cat').children.length;$('cat').insertAdjacentHTML('beforeend',o.slice(n,nb).map(carte).join(''));cascade([...$('cat').children].slice(n))}
  else $('cat').innerHTML=o.slice(0,nb).map(carte).join('')||'<p class="soft">Aucun film trouvé.</p>';
@@ -535,6 +563,7 @@ function vue(v,y=0){
  const n=document.querySelector('nav');n.style.setProperty('--i',PAGES.indexOf(v));
  for(const b of n.querySelectorAll('button'))b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
  if(!change)return;
+ if(v==='cat'&&catARefaire)cat();
  ambiance();
  scrollTo(0,y);const sens=Math.sign(PAGES.indexOf(v)-PAGES.indexOf(avant));
  anime($('v-'+v),[{opacity:0,transform:`translateX(${sens*28}px)`},{opacity:1,transform:'none'}],220);
@@ -664,8 +693,8 @@ async function start(){
  try{await charge()}catch(e){
   $('fiche').innerHTML='<p class="t">Le catalogue ne se charge pas</p><p>Vérifie ta connexion, puis réessaie.</p><div class="l"><button id="retry" class="main">Réessayer</button></div>';
   $('retry').onclick=start;return}
- $('ncat').textContent=F.length+' films';
- vue(S.vue);chips();cat();lists();$('autre').disabled=false;S.cur?show():next();entre(0);
+ $('ncat').textContent=nombre(F.length)+' films';
+ vue(S.vue);chips();cat();lists();$('autre').disabled=false;S.cur?show():next();entre(0);suite();
 }
 start();
 }

@@ -128,13 +128,13 @@ const GENRE = { 878: 'sf', 18: 'dr', 53: 'th', 9648: 'th', 80: 'th', 28: 'ac', 3
 function classe(d) {
   const G = (d.genres || []).map(x => x.id), a = x => G.includes(x), mots = (d.keywords?.keywords || []).map(x => x.name).join(' | ').toLowerCase(), m = r => r.test(mots);
   let g = [...new Set(G.map(x => GENRE[x]).filter(Boolean))];
-  for (const x of ['ho', 'an']) if (g.includes(x)) g = [x, ...g.filter(y => y !== x)];
+  for (const x of ['sf', 'ho', 'an']) if (g.includes(x)) g = [x, ...g.filter(y => y !== x)];
   const h = [];
   if (a(35) && !a(27)) h.push('rire');
   if (a(27) || (a(53) && !a(28) && !a(12)) || m(/serial killer|psychological thriller|haunt|suspense/)) h.push('fris');
   if (a(28) || a(10752) || m(/survival|martial arts|heist|car race|boxing/)) h.push('adre');
   if (a(12) || a(14) || a(37) || (a(878) && !a(53)) || (a(16) && !a(18))) h.push('evad');
-  if (m(/philosoph|existential|dystopia|time travel|artificial intelligence|courtroom|politic|psycholog|memory|social|racism|investigat|surreal|moral|journalis/) || a(9648) || a(36)) h.push('refl');
+  if (m(/philosoph|existential|dystopia|time travel|artificial intelligence|courtroom|politic|psycholog|amnesia|social (issue|commentary|class|injustice)|racism|investigat|surreal|moral|journalis/) && (!a(35) || a(18)) || a(9648) || a(36)) h.push('refl');
   if (a(10749) || (a(18) && !a(53) && !a(27)) || m(/friendship|loss of|grief|coming of age|father son|mother daughter|dying|terminal illness/)) h.push('emu');
   return { g: g.slice(0, 2), h: (h.length ? h : [a(18) ? 'emu' : 'evad']).slice(0, 3) };
 }
@@ -142,11 +142,11 @@ function classe(d) {
 function court(t) {
   t = t.replace(/\s+/g, ' ').replace(/\s*[—–]\s*/g, ', ').trim();
   let r = '';
-  for (const p of t.match(/[^.!?…]+(?:[.!?…]+(?=\s|$)|$)|[^.!?…]*[.!?…]+/g) || [t]) { if ((r + p).length > 165) break; r += p; }
+  for (const p of t.match(/[^.!?…]+(?:[.!?…]+(?=\s|$)|$)|[^.!?…]*[.!?…]+/g) || [t]) { if ((r + p).length > 180) break; r += p; }
   r = r.trim();
-  if (r.length >= 45) return r;
-  if (t.length <= 165) return t;
-  const c = t.slice(0, 155); return c.slice(0, c.lastIndexOf(' ')).replace(/[\s,;:(]+$/, '') + '…';
+  if (r.length >= 75 || r === t) return r;
+  if (t.length <= 180) return t;
+  const c = t.slice(0, 172); return c.slice(0, c.lastIndexOf(' ')).replace(/[\s,;:(]+$/, '') + '…';
 }
 
 const choisis = [...candidats.values()].sort((a, b) => b.s - a.s).slice(0, Math.round((CIBLE - films.length) * 1.12)), suite = [], cles = new Set(dejaCles);
@@ -155,8 +155,8 @@ await Promise.all(Array.from({ length: 8 }, async () => {
   for (let c; (c = attente.shift());) {
     try {
       const d = await tmdb('movie/' + c.m.id, { language: 'fr-FR', append_to_response: 'videos,credits,keywords,watch/providers', include_video_language: 'fr,en' });
-      const r = (d.credits?.crew || []).filter(x => x.job === 'Director').map(x => x.name).slice(0, 2).join(' et ');
-      if (!r || !d.runtime || d.runtime < 65 || !d.overview || d.adult) continue;
+      const r = (d.credits?.crew || []).filter(x => x.job === 'Director').map(x => [x.name, x.original_name].find(y => y && !/[^\u0000-\u024f\u1e00-\u1eff\u2010-\u2019]/.test(y))).filter(Boolean).slice(0, 2).join(' et ');
+      if (!d.runtime || d.runtime < 65 || !d.overview || d.adult) continue;
       const { g, h } = classe(d); if (!g.length) continue;
       const v = video(d.videos || {}), fr = d['watch/providers']?.results?.FR || {}, o = [...new Set([...(fr.flatrate || []), ...(fr.free || []), ...(fr.ads || [])].map(x => plateforme(x.provider_name)).filter(Boolean))].sort();
       suite.push({ s: c.s, f: { t: d.title.trim(), y: +d.release_date.slice(0, 4), d: d.runtime, r, g, h, p: court(d.overview), id: d.id, a: d.poster_path, ...(d.backdrop_path ? { b: d.backdrop_path } : {}), ...(v ? { v: v.key, l: v.iso_639_1 } : {}), ...(o.length ? { o } : {}) } });

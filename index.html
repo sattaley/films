@@ -13,7 +13,8 @@
 <style>
 :root{--bg:#04170d;--card:#ffffff17;--in:#ffffff14;--line:#ffffff1f;--ink:#fff;--soft:#c3d8ca;--lime:#d8ee35;--blue:#1c70d6;--sky:#8cc6ff;--org:#ff9a62;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{overflow-anchor:none}
+html{overflow-anchor:none;overflow-x:clip}
+main{overflow-x:clip} /* la fiche qu'on glisse ne doit jamais élargir la page, sinon la barre du bas est poussée hors de l'écran */
 body{margin:0;min-height:100vh;background:radial-gradient(120% 300px at 100% -40px,#b9d322 0,#5f9425 28%,#1d5a2f99 58%,#0000 100%) no-repeat,linear-gradient(#0d3f27,#072819 420px,#04170d 900px) no-repeat,var(--bg);color:var(--ink);font:400 16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;color-scheme:dark}
 h1,h2,h3,p{margin:0;font-weight:400}
 h1{font-size:clamp(32px,5vw,42px);line-height:1.08;font-weight:300;max-width:9.5em;text-wrap:balance}

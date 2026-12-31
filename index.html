@@ -410,16 +410,20 @@ function dominantes(d){
  return[un,loin?t(loin):[(un[0]+28)%360,un[1]*.8]];
 }
 let tlum=0;
-function eclaire(c){ // c : deux teintes [angle, saturation], ou rien pour la lumière citron
- const [a,b]=lub.children,neuf=a.classList.contains('on')?b:a,vieux=neuf===a?b:a,h=([x,s],l,o=1)=>`hsl(${x.toFixed()} ${(s*100).toFixed()}% ${l}% / ${o})`;
- const fond=c?`radial-gradient(120% 330px at calc(100% - 48px) -40px,${h(c[0],52)} 0,${h(c[0],34)} 28%,${h(c[0],26,.55)} 58%,#0000 100%),radial-gradient(75% 320px at 30px 420px,${h(c[1],32,.75)} 0,${h(c[1],26,.35)} 50%,#0000 100%),radial-gradient(70% 220px at calc(100% - 30px) 530px,${h(c[0],34,.5)} 0,#0000 100%)`:'';
+function eclaire(c,force=1){ // c : deux ou trois teintes [angle, saturation], ou rien pour la lumière citron
+ const [a,b]=lub.children,neuf=a.classList.contains('on')?b:a,vieux=neuf===a?b:a,h=([x,s],l,o=1)=>`hsl(${x.toFixed()} ${(s*100).toFixed()}% ${l}% / ${(o*force).toFixed(2)})`;
+ const fond=c?`radial-gradient(120% 330px at calc(100% - 48px) -40px,${h(c[0],52)} 0,${h(c[0],34)} 28%,${h(c[0],26,.55)} 58%,#0000 100%),radial-gradient(75% 320px at 30px 420px,${h(c[1],32,.75)} 0,${h(c[1],26,.35)} 50%,#0000 100%),radial-gradient(70% 220px at calc(100% - 30px) 530px,${h(c[2]||c[0],34,.5)} 0,#0000 100%)`:'';
  if((vieux.dataset.f||'')===fond)return;
  neuf.style.background=fond;neuf.dataset.f=fond;neuf.classList.add('on');vieux.classList.remove('on');
  document.querySelector('meta[name=theme-color]').content=c?`hsl(${c[0][0].toFixed()}, ${(c[0][1]*60).toFixed()}%, 15%)`:'#0d3f27';
 }
 function ambiance(){
- const n=++tlum,f=S.vue==='film'&&S.cur;if(!f)return eclaire();
- teinte(f).then(c=>{if(n===tlum)eclaire(c)});
+ const n=++tlum,f=S.vue==='film'&&S.cur;
+ if(f)return teinte(f).then(c=>{if(n===tlum)eclaire(c)});
+ // Ma liste : les couleurs des derniers films « à voir », en plus doux. Le catalogue reste calme.
+ const l=S.vue==='liste'?Object.entries(L()).filter(([,x])=>x.s==='voir').sort((a,b)=>b[1].at-a[1].at).slice(0,3).map(([k])=>({k})):[];
+ if(!l.length)return eclaire();
+ Promise.all(l.map(teinte)).then(t=>{if(n!==tlum)return;t=t.filter(Boolean);eclaire(t.length>1?t.map(c=>c[0]):t[0],.62)});
 }
 const cine=o=>document.body.classList.toggle('cine',!!o);
 // Petit éclat de lumière qui part du bouton touché.
@@ -539,7 +543,7 @@ function lists(){
  $('barre').innerHTML=(t.length?t:[['',1]]).map(([,n],i)=>`<i style="flex:${n};background:${t.length?K[i]:'#ffffff24'}"></i>`).join('');
  $('leg').innerHTML=t.map(([g,n],i)=>`<span><i style="background:${K[i]}"></i>${g} ${n}</span>`).join('')||'Marque tes films vus pour voir tes genres préférés.';
  $('lvu').innerHTML=court(u,'lvu').map(([k,f])=>`<div class="row"><button class="mini" data-a="go" data-k="${esc(k)}" aria-label="Ouvrir ${esc(f.t)}">${art({...f,k})}</button><div><b>${esc(f.t)}</b><small>${esc([f.y,hm(f.d)].filter(Boolean).join(', '))}</small><small>${esc(f.r)}</small></div><button data-a="x" data-k="${esc(k)}" class="croix" aria-label="Retirer ${esc(f.t)} des films vus">${CROIX}</button></div>`).join('')+tout(u,'lvu')||'<p class="soft" style="padding-bottom:14px">Aucun film marqué comme vu pour le moment.</p>';
- sync();affiches();
+ sync();affiches();if(S.vue==='liste')ambiance();
 }
 let nb=24;
 function cat(suite){

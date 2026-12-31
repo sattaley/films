@@ -15,7 +15,7 @@
 *{box-sizing:border-box;min-width:0}
 html{overflow-anchor:none;overflow-x:clip}
 main{overflow-x:clip} /* la fiche qu'on glisse ne doit jamais élargir la page, sinon la barre du bas est poussée hors de l'écran */
-body{margin:0;min-height:100vh;background:radial-gradient(120% 300px at 100% -40px,#b9d322 0,#5f9425 28%,#1d5a2f99 58%,#0000 100%) no-repeat,linear-gradient(#0d3f27,#072819 420px,#04170d 900px) no-repeat,var(--bg);color:var(--ink);font:400 16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;color-scheme:dark}
+body{margin:0;min-height:100vh;background:linear-gradient(#0d3f27,#072819 420px,#04170d 900px) no-repeat,var(--bg);color:var(--ink);font:400 16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;color-scheme:dark}
 h1,h2,h3,p{margin:0;font-weight:400}
 h1{font-size:clamp(32px,5vw,42px);line-height:1.08;font-weight:300;max-width:9.5em;text-wrap:balance}
 h2{font-size:20px}
@@ -25,6 +25,19 @@ main{max-width:1000px;margin:auto;padding:22px max(16px,4vw) 120px}
 button,input,textarea{font:inherit;color:inherit}
 button,.btn{min-height:44px;border:0;border-radius:99px;padding:8px 18px;cursor:pointer;background:var(--in);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
 button:disabled{opacity:.5;cursor:default}
+/* Lumière : deux calques qui se fondent l'un dans l'autre ; seuls l'opacité et la position bougent. */
+#lum{position:absolute;inset:0 0 auto;height:760px;z-index:-1;overflow:hidden;pointer-events:none}
+#lub{position:absolute;inset:0 -48px;transition:transform .3s ease-out}
+#lub i{position:absolute;inset:0;opacity:0;transition:opacity .7s;background:radial-gradient(120% 300px at calc(100% - 48px) -40px,#b9d322 0,#5f9425 28%,#1d5a2f99 58%,#0000 100%)}
+#lub i.on{opacity:1}
+/* Reflet sur le verre de la fiche, sous le doigt ou la souris. */
+#verre{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;box-shadow:inset 0 1px #ffffff3d}
+#verre i{position:absolute;left:-170px;top:-170px;width:340px;height:340px;border-radius:50%;background:radial-gradient(#ffffff2e,#ffffff12 35%,#0000 68%);opacity:0;transition:opacity .35s}
+#verre i.on{opacity:1}
+.eclat{position:fixed;z-index:2;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;pointer-events:none}
+/* Salle obscure pendant la bande-annonce. */
+.tete,#hum,.act,#fiche,nav,#lum{transition:opacity .6s}
+.cine :is(.tete,#hum,#fiche){opacity:.3}.cine .act{opacity:.45}.cine nav{opacity:.55}
 /* Appui : léger enfoncement, sans le flash gris du téléphone. */
 button,a,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button,.btn{user-select:none;-webkit-user-select:none;transition:transform .14s ease-out,background-color .18s,color .18s,opacity .18s,filter .18s}
@@ -41,6 +54,7 @@ button:active:not(:disabled),.btn:active{transform:scale(.95)}
 </style>
 </head>
 <body>
+<div id="lum" aria-hidden="true"><div id="lub"><i class="on"></i><i></i></div></div>
 <main>
 
 <style>
@@ -63,7 +77,7 @@ button:active:not(:disabled),.btn:active{transform:scale(.95)}
 #fiche{padding:10px 8px 6px;display:flex;flex-direction:column;gap:10px;min-height:236px}
 #fiche .t{font-size:clamp(28px,4.4vw,38px);line-height:1.1;overflow-wrap:break-word;text-wrap:balance}
 .fig{display:flex;align-items:center;gap:14px}
-.fig b{font-weight:300;font-size:32px;line-height:1;white-space:nowrap}
+.fig b{flex:none;font-weight:300;font-size:32px;line-height:1;white-space:nowrap}
 .fig span{color:var(--soft);font-size:14px;line-height:1.35}
 .ou{font-size:15px;color:var(--lime)}
 #fiche .l{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
@@ -99,7 +113,7 @@ dialog[open]{animation:pose .24s cubic-bezier(.2,.8,.2,1)}dialog.sort{animation:
  <div class="tete"><h1>On regarde quoi ce soir ?</h1>
   <button id="ouvre" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></svg>Filtres<b id="nf" hidden></b></button></div>
  <div id="hum" class="chips" role="group" aria-label="Ton humeur"></div>
- <div id="ecran" class="card" aria-live="polite"><p id="aide" hidden>Glisse pour changer de film</p><div id="scene"></div><div id="fiche"></div></div>
+ <div id="ecran" class="card" aria-live="polite"><p id="aide" hidden>Glisse pour changer de film</p><div id="scene"></div><div id="fiche"></div><div id="verre" aria-hidden="true"><i></i></div></div>
  <div class="act">
   <button id="retour" aria-label="Film précédent" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6l-6 6 6 6"/></svg></button>
   <button id="autre" class="main">Un autre film</button>
@@ -352,6 +366,51 @@ const entre=sens=>{const e=$('ecran');e.getAnimations().forEach(a=>a.cancel());a
 const cascade=l=>l.forEach((e,i)=>anime(e,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],220,{delay:Math.min(i,8)*22,fill:'backwards'}));
 const rebond=e=>anime(e,[{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],260);
 
+// Lumière d'ambiance : les couleurs dominantes de l'image du film éclairent la page.
+const TEINTES={},lub=$('lub'),lueur={x:0,tx:0,ty:0};
+const placeLum=()=>{lub.style.transform=`translate3d(${lueur.x+lueur.tx}px,${lueur.ty}px,0)`};
+async function teinte(f){
+ if(f.k in TEINTES)return TEINTES[f.k];
+ const i=T[f.k],p=i?.b||i?.p;if(!/^\/[\w.-]+$/.test(p||''))return null;
+ try{
+  const x=await fetch('https://image.tmdb.org/t/p/'+(i.b?'w300':'w92')+p);if(!x.ok)throw 0;
+  const c=document.createElement('canvas');c.width=24;c.height=14;const g=c.getContext('2d',{willReadFrequently:true});
+  g.drawImage(await createImageBitmap(await x.blob()),0,0,24,14);
+  return TEINTES[f.k]=dominantes(g.getImageData(0,0,24,14).data);
+ }catch(e){return TEINTES[f.k]=null}
+}
+function dominantes(d){
+ const B=Array.from({length:24},()=>[0,0,0,0]);
+ for(let i=0;i<d.length;i+=4){
+  const r=d[i]/255,v=d[i+1]/255,b=d[i+2]/255,M=Math.max(r,v,b),m=Math.min(r,v,b),e=M-m;if(e<.06)continue;
+  const h=(M===r?((v-b)/e+6)%6:M===v?(b-r)/e+2:(r-v)/e+4)*60,l=(M+m)/2,s=e/(1-Math.abs(2*l-1)||1),p=e*(.4+M),k=B[h/15|0],a=h*Math.PI/180;
+  k[0]+=p;k[1]+=Math.cos(a)*p;k[2]+=Math.sin(a)*p;k[3]+=s*p;
+ }
+ const total=B.reduce((n,k)=>n+k[0],0);if(total<4)return[[150,.08],[150,.08]];
+ const t=k=>[(Math.atan2(k[2],k[1])*180/Math.PI+360)%360,Math.min(.8,Math.max(.35,k[3]/k[0]))];
+ const L=B.filter(k=>k[0]).sort((a,b)=>b[0]-a[0]),un=t(L[0]),loin=L.slice(1).find(k=>{const e=Math.abs(t(k)[0]-un[0]);return Math.min(e,360-e)>40&&k[0]>L[0][0]*.18});
+ return[un,loin?t(loin):[(un[0]+28)%360,un[1]*.8]];
+}
+let tlum=0;
+function eclaire(c){ // c : deux teintes [angle, saturation], ou rien pour la lumière citron
+ const [a,b]=lub.children,neuf=a.classList.contains('on')?b:a,vieux=neuf===a?b:a,h=([x,s],l,o=1)=>`hsl(${x.toFixed()} ${(s*100).toFixed()}% ${l}% / ${o})`;
+ const fond=c?`radial-gradient(120% 330px at calc(100% - 48px) -40px,${h(c[0],52)} 0,${h(c[0],34)} 28%,${h(c[0],26,.55)} 58%,#0000 100%),radial-gradient(75% 320px at 30px 420px,${h(c[1],32,.75)} 0,${h(c[1],26,.35)} 50%,#0000 100%),radial-gradient(70% 220px at calc(100% - 30px) 530px,${h(c[0],34,.5)} 0,#0000 100%)`:'';
+ if((vieux.dataset.f||'')===fond)return;
+ neuf.style.background=fond;neuf.dataset.f=fond;neuf.classList.add('on');vieux.classList.remove('on');
+ document.querySelector('meta[name=theme-color]').content=c?`hsl(${c[0][0].toFixed()}, ${(c[0][1]*60).toFixed()}%, 15%)`:'#0d3f27';
+}
+function ambiance(){
+ const n=++tlum,f=S.vue==='film'&&S.cur;if(!f)return eclaire();
+ teinte(f).then(c=>{if(n===tlum)eclaire(c)});
+}
+const cine=o=>document.body.classList.toggle('cine',!!o);
+// Petit éclat de lumière qui part du bouton touché.
+function eclat(b,c){
+ if(calme.matches)return;const q=b.getBoundingClientRect(),e=document.createElement('div');
+ e.className='eclat';e.style.cssText=`left:${q.left+q.width/2}px;top:${q.top+q.height/2}px;background:radial-gradient(${c},#0000 66%)`;document.body.append(e);
+ anime(e,[{opacity:.9,transform:'scale(.3)'},{opacity:0,transform:'scale(1.7)'}],560).onfinish=()=>e.remove();
+}
+
 const S={y:{},prep:null,vue:'film',cg:'',cp:false,hum:'',gen:'',dur:'',cur:null,recents:[],hist:[],pos:-1};
 let vus={},last=null;
 try{vus=JSON.parse(localStorage.getItem('films-listes')||'{}')}catch(e){}
@@ -379,7 +438,7 @@ let tprep;
 function prepare(){
  clearTimeout(tprep);tprep=setTimeout(()=>{
   if(S.prep||!S.cur||S.pos<S.hist.length-1)return;const p=pool();if(p.length<2)return;
-  S.prep=tire(p);const i=T[S.prep.k],x=i?.b||i?.p;if(x&&/^\/[\w.-]+$/.test(x))new Image().src='https://image.tmdb.org/t/p/w780'+x;
+  S.prep=tire(p);teinte(S.prep);const i=T[S.prep.k],x=i?.b||i?.p;if(x&&/^\/[\w.-]+$/.test(x))new Image().src='https://image.tmdb.org/t/p/w780'+x;
  },250);
 }
 // Parcours : va ajoute un film après la position actuelle, avance et recule s'y déplacent.
@@ -403,6 +462,7 @@ function scene(f,qy){
  if(i?.v){
   $('scene').innerHTML=`<button aria-label="Lancer la bande-annonce de ${esc(f.t)}">${art(f)}${img(i.b||i.p,'w780')}${go(i)}</button>`;
   $('scene').firstChild.onclick=()=>{
+   cine(true);
    $('scene').innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(i.v)}?autoplay=1&playsinline=1&rel=0&hl=fr" title="Bande-annonce de ${esc(f.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
   };
   setTimeout(()=>{const y=$('yt');if(y&&S.cur===f)y.href='https://www.youtube.com/watch?v='+encodeURIComponent(i.v)});
@@ -419,6 +479,7 @@ function affiches(){
  }
 }
 function show(){
+ cine(false);ambiance();
  const f=S.cur;
  $('plus').disabled=$('vu').disabled=!f;
  if(!f){$('scene').innerHTML=art({i:'popcorn',t:'x'});$('fiche').innerHTML='<p class="t">Plus rien à proposer</p><p>Aucun film du catalogue ne correspond à ces choix, ou tu les as tous vus.</p><div class="l"><button id="raz" class="main">Effacer les filtres</button></div>';
@@ -474,6 +535,7 @@ function vue(v,y=0){
  const n=document.querySelector('nav');n.style.setProperty('--i',PAGES.indexOf(v));
  for(const b of n.querySelectorAll('button'))b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
  if(!change)return;
+ ambiance();
  scrollTo(0,y);const sens=Math.sign(PAGES.indexOf(v)-PAGES.indexOf(avant));
  anime($('v-'+v),[{opacity:0,transform:`translateX(${sens*28}px)`},{opacity:1,transform:'none'}],220);
 }
@@ -523,7 +585,7 @@ function filtre(){S.recents=[];S.prep=null;S.hist.length=S.pos+1;say('');chips()
 // Glisser la fiche : vers la gauche, film suivant ; vers la droite, film précédent.
 {
  const e=$('ecran');let d=null,glisse=false,occupe=false;
- const pose=(x,o)=>{e.style.transform=x?`translateX(${x}px)`:'';e.style.opacity=o??''};
+ const pose=(x,o)=>{lueur.x=Math.max(-46,Math.min(46,x*.16));placeLum();e.style.transform=x?`translateX(${x}px)`:'';e.style.opacity=o??''};
  const bouge=(sens,agit)=>{
   if(calme.matches){pose(0);agit();return}
   occupe=true;e.classList.add('va');pose(sens*e.offsetWidth*.6,0);
@@ -546,12 +608,29 @@ function filtre(){S.recents=[];S.prep=null;S.hist.length=S.pos+1;say('');chips()
  e.addEventListener('click',v=>{if(glisse){v.preventDefault();v.stopPropagation();glisse=false}},true);
  try{$('aide').hidden=!!localStorage.getItem('films-aide')}catch(z){}
 }
+// Reflet sous le doigt ou la souris.
+{
+ const e=$('ecran'),z=$('verre').firstChild,suit=v=>{const q=e.getBoundingClientRect();z.style.transform=`translate(${v.clientX-q.left}px,${v.clientY-q.top}px)`;z.classList.add('on')},fin=()=>z.classList.remove('on');
+ e.addEventListener('pointerdown',suit);e.addEventListener('pointermove',suit);
+ for(const n of ['pointerleave','pointercancel'])e.addEventListener(n,fin);e.addEventListener('pointerup',v=>{if(v.pointerType!=='mouse')fin()});
+}
+// Toucher ailleurs que la vidéo rallume la salle.
+addEventListener('pointerdown',e=>{if(!e.target.closest?.('#scene'))cine(false)});
+// Incliner le téléphone déplace un peu la lumière (là où le navigateur le permet sans rien demander).
+if(matchMedia('(pointer:coarse)').matches&&!calme.matches&&!window.DeviceOrientationEvent?.requestPermission){
+ let b0=null,t=0;
+ addEventListener('deviceorientation',e=>{
+  if(e.gamma==null||document.hidden||S.vue!=='film'||e.timeStamp-t<60)return;t=e.timeStamp;b0??=e.beta;b0+=(e.beta-b0)*.01;
+  const x=Math.max(-40,Math.min(40,e.gamma*1.1)),y=Math.max(-26,Math.min(26,(e.beta-b0)*1.1));
+  if(Math.abs(x-lueur.tx)+Math.abs(y-lueur.ty)<1.5)return;lueur.tx=x;lueur.ty=y;placeLum();
+ });
+}
 addEventListener('keydown',e=>{
  if(S.vue!=='film'||$('filtres').open||$('autre').disabled||e.altKey||e.ctrlKey||e.metaKey||/^(INPUT|TEXTAREA)$/.test(e.target.tagName)||e.target.closest?.('.chips'))return;
  if(e.key==='ArrowRight')$('autre').click();else if(e.key==='ArrowLeft'&&peutReculer())$('retour').click()
 });
-$('plus').onclick=()=>{const f=S.cur,s=L()[f.k]?.s;mark(f,s==='voir'?null:'voir');say(s==='voir'?'Retiré de ta liste.':'Ajouté à ta liste.');if(s!=='voir'){rebond($('plus'));rebond(document.querySelector('nav [data-v=liste] svg'))}};
-$('vu').onclick=()=>{const f=S.cur,av=L()[f.k]?.s||null;mark(f,'vu');avance();entre(1);say('Marqué comme vu',()=>{mark(f,av);S.pos=S.hist.lastIndexOf(f);S.cur=f;show();entre(-1)})};
+$('plus').onclick=()=>{const f=S.cur,s=L()[f.k]?.s;mark(f,s==='voir'?null:'voir');say(s==='voir'?'Retiré de ta liste.':'Ajouté à ta liste.');if(s!=='voir'){rebond($('plus'));eclat($('plus'),'#5aa6ff');rebond(document.querySelector('nav [data-v=liste] svg'))}};
+$('vu').onclick=()=>{const f=S.cur,av=L()[f.k]?.s||null;mark(f,'vu');eclat($('vu'),'#eaffd0');avance();entre(1);say('Marqué comme vu',()=>{mark(f,av);S.pos=S.hist.lastIndexOf(f);S.cur=f;show();entre(-1)})};
 $('cle').querySelector('form').onsubmit=async e=>{
  e.preventDefault();const k=$('k').value.trim();if(!k)return $('k').focus();
  $('kok').disabled=true;$('kok').textContent='Je vérifie...';$('err').textContent='';

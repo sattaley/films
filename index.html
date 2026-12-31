@@ -191,6 +191,7 @@ summary::-webkit-details-marker{display:none}summary span{color:var(--lime)}
 <dialog id="filtres" aria-labelledby="ft"><div class="fil">
  <div class="top"><h2 id="ft">Filtres</h2><button id="efface">Tout effacer</button></div>
   <div><h3>Genre</h3><div id="gen" class="chips" role="group" aria-label="Genre"></div></div>
+  <div><h3>Sortie</h3><div id="sor" class="chips" role="group" aria-label="Sortie"></div></div>
   <div><h3>Temps devant toi</h3><div id="dur" class="chips" role="group" aria-label="Durée"></div></div>
   <div id="pfb" hidden><h3>Tes plateformes</h3><div id="pf" class="chips" role="group" aria-label="Tes plateformes"></div>
    <p class="soft" id="pfn" style="margin-top:10px"></p></div>
@@ -220,6 +221,9 @@ nav button[aria-current=page] span{max-width:90px;opacity:1;margin-left:8px}
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const HUM={rire:'Rire',emu:'Être ému',refl:'Réfléchir',evad:"M'évader",adre:"De l'adrénaline",fris:'Frissonner'};
 const GEN={sf:'Science-fiction',dr:'Drame',th:'Thriller',ac:'Action',co:'Comédie',an:'Animation',ho:'Horreur',av:'Aventure'};
+// Récents : les quatre dernières années, l'année en cours comprise.
+const DEPUIS=new Date().getFullYear()-3,recent=f=>f.y>=DEPUIS;
+const SOR={r:'Depuis '+DEPUIS};
 const DUR={105:'Moins de 1 h 45',130:'Moins de 2 h 10',150:'Moins de 2 h 30'};
 
 // Le catalogue est dans films.json : t titre, y année, d minutes, r réalisation, g genres, h humeurs, p résumé, i dessin.
@@ -442,7 +446,7 @@ function eclat(b,c){
 }
 
 const nombre=n=>n.toLocaleString('fr-FR');
-const S={y:{},prep:null,vue:'film',cg:'',cp:false,hum:'',gen:'',dur:'',cur:null,recents:[],hist:[],pos:-1};
+const S={y:{},prep:null,vue:'film',cg:'',cp:false,hum:'',gen:'',sor:'',cr:false,dur:'',cur:null,recents:[],hist:[],pos:-1};
 let vus={},last=null;
 try{vus=JSON.parse(localStorage.getItem('films-listes')||'{}')}catch(e){}
 const L=()=>vus;
@@ -454,7 +458,7 @@ function mark(f,s,at){ // s : 'voir', 'vu' ou null
  keep();lists();
 }
 
-function pool(){const l=L();return F.filter(f=>(!S.hum||f.h.includes(S.hum))&&(!S.gen||f.g.includes(S.gen))&&(!S.dur||f.d<+S.dur)&&dispo(f)&&l[f.k]?.s!=='vu')}
+function pool(){const l=L();return F.filter(f=>(!S.hum||f.h.includes(S.hum))&&(!S.gen||f.g.includes(S.gen))&&(!S.dur||f.d<+S.dur)&&(!S.sor||recent(f))&&dispo(f)&&l[f.k]?.s!=='vu')}
 function next(){
  const p=pool();if(!p.length){S.cur=null;return show()}
  const d=S.prep;S.prep=null;va(d&&d!==S.cur&&p.includes(d)?d:tire(p));
@@ -479,7 +483,7 @@ function va(f){S.hist=S.hist.slice(Math.max(0,S.pos-99),S.pos+1);S.hist.push(f);
 function avance(){if(S.cur&&S.pos<S.hist.length-1){S.cur=S.hist[++S.pos];show()}else next()}
 const peutReculer=()=>S.cur?S.pos>0:S.pos>=0;
 function recule(){if(!peutReculer())return;if(S.cur)S.pos--;S.cur=S.hist[S.pos];show()}
-const actifs_=()=>(S.gen?1:0)+(S.dur?1:0)+MES.length;
+const actifs_=()=>(S.gen?1:0)+(S.dur?1:0)+(S.sor?1:0)+MES.length;
 // Message court en bas : il s'efface seul, plus tard s'il propose d'annuler.
 let tsay;
 function say(t,u){
@@ -520,7 +524,7 @@ function show(){
  const f=S.cur;
  $('plus').disabled=$('vu').disabled=!f;
  if(!f){$('scene').innerHTML=art({i:'popcorn',t:'x'});$('fiche').innerHTML='<p class="t">Plus rien à proposer</p><p>Aucun film du catalogue ne correspond à ces choix, ou tu les as tous vus.</p><div class="l"><button id="raz" class="main">Effacer les filtres</button></div>';
-  $('raz').onclick=()=>{S.hum=S.gen=S.dur='';MES=[];retiens();plateformes();chips();next()};return sync()}
+  $('raz').onclick=()=>{S.hum=S.gen=S.dur=S.sor='';MES=[];retiens();plateformes();chips();next()};return sync()}
  const q=encodeURIComponent(f.t),qy=encodeURIComponent(f.t+' '+(f.y||'')+' bande annonce VF');
  scene(f,qy);
  $('fiche').className='';
@@ -555,10 +559,10 @@ function lists(){
 let nb=24;
 function cat(suite){
  const q=norm($('q').value.trim()),l=L();
- if(!suite)$('cgen').innerHTML=(MES.length&&PF.length?`<button data-p="1" aria-pressed="${S.cp}">Mes plateformes <small>${F.filter(dispo).length}</small></button>`:'')+[['','Tous',F.length],...Object.entries(GEN).map(([g,n])=>[g,n,F.filter(f=>f.g.includes(g)).length])].map(([g,n,c])=>`<button data-g="${g}" aria-pressed="${g===S.cg}">${n} <small>${nombre(c)}</small></button>`).join('');
+ if(!suite)$('cgen').innerHTML=(MES.length&&PF.length?`<button data-p="1" aria-pressed="${S.cp}">Mes plateformes <small>${F.filter(dispo).length}</small></button>`:'')+`<button data-r="1" aria-pressed="${S.cr}">Récents <small>${nombre(F.filter(recent).length)}</small></button>`+[['','Tous',F.length],...Object.entries(GEN).map(([g,n])=>[g,n,F.filter(f=>f.g.includes(g)).length])].map(([g,n,c])=>`<button data-g="${g}" aria-pressed="${g===S.cg}">${n} <small>${nombre(c)}</small></button>`).join('');
  catARefaire=false;
  if(!ordre){const c=new Intl.Collator('fr',{numeric:true});ordre=[...F].sort((a,b)=>c.compare(a.t,b.t));for(const f of ordre)f.x=norm([f.t,f.r,f.y,...f.g.map(g=>GEN[g])].join(' '))}
- const o=ordre.filter(f=>(!S.cp||dispo(f))&&(!S.cg||f.g.includes(S.cg))&&(!q||f.x.includes(q)));
+ const o=ordre.filter(f=>(!S.cp||dispo(f))&&(!S.cr||recent(f))&&(!S.cg||f.g.includes(S.cg))&&(!q||f.x.includes(q)));
  const carte=f=>`<div class="film"><button class="aff" data-a="go" data-k="${f.k}" aria-label="Ouvrir ${esc(f.t)}">${art(f)}</button><p>${esc(f.t)}</p><small>${f.y}, ${hm(f.d)}</small><button class="tog" data-k="${f.k}" aria-pressed="${l[f.k]?.s==='vu'}" aria-label="${esc(f.t)}, déjà vu">Déjà vu</button></div>`;
  if(suite){const n=$('cat').children.length;$('cat').insertAdjacentHTML('beforeend',o.slice(n,nb).map(carte).join(''));cascade([...$('cat').children].slice(n))}
  else $('cat').innerHTML=o.slice(0,nb).map(carte).join('')||'<p class="soft">Aucun film trouvé.</p>';
@@ -596,13 +600,13 @@ history.scrollRestoration='manual';
 addEventListener('popstate',()=>{clearTimeout(retourne);retourne=0;if($('filtres').open)$('filtres').close();const v=etat().vue;vue(v,S.y[v]||0)});
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)aller(b.dataset.v)};
 function chips(){
- for(const [id,o,tout] of [['hum',HUM,"Peu importe"],['gen',GEN,'Tous'],['dur',DUR,'Peu importe']]){
+ for(const [id,o,tout] of [['hum',HUM,"Peu importe"],['gen',GEN,'Tous'],['sor',SOR,'Peu importe'],['dur',DUR,'Peu importe']]){
   const e=$(id);
   if(!e.children.length)e.innerHTML=[['',tout],...Object.entries(o)].map(([k,v])=>`<button data-v="${k}">${v}</button>`).join('');
   for(const b of e.children)b.setAttribute('aria-pressed',b.dataset.v===S[id]);
  }
 }
-for(const id of ['hum','gen','dur'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[id]=b.dataset.v;if(id!=='hum')return filtre();
+for(const id of ['hum','gen','sor','dur'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[id]=b.dataset.v;if(id!=='hum')return filtre();
  b.scrollIntoView({inline:'center',block:'nearest',behavior:calme.matches?'auto':'smooth'});S.recents=[];S.prep=null;say('');chips();next();entre(0)};
 const retiens=()=>{try{localStorage.setItem('films-plateformes',JSON.stringify(MES))}catch(e){}};
 $('pf').onclick=e=>{
@@ -620,7 +624,7 @@ const ferme=()=>{const d=$('filtres');if(calme.matches)return d.close();if(d.cla
 $('filtres').addEventListener('close',()=>$('filtres').classList.remove('sort'));
 $('voir').onclick=ferme;
 $('filtres').onclick=e=>{if(e.target===$('filtres'))ferme()};
-$('efface').onclick=()=>{S.gen=S.dur='';MES=[];S.cp=false;retiens();plateformes();filtre()};
+$('efface').onclick=()=>{S.gen=S.dur=S.sor='';MES=[];S.cp=false;retiens();plateformes();filtre()};
 function filtre(){S.recents=[];S.prep=null;S.hist.length=S.pos+1;say('');chips();cat();if(S.cur&&pool().includes(S.cur))sync();else next()}
 // Glisser la fiche : vers la gauche, film suivant ; vers la droite, film précédent.
 {
@@ -696,7 +700,7 @@ const act=e=>{const b=e.target.closest('button');if(!b)return;
  setTimeout(()=>{mark(f,vu?'vu':null);say(vu?'Marqué comme vu':'Retiré',()=>mark(f,av,at))},a?180:0)};
 $('lvoir').onclick=$('lvu').onclick=act;
 $('cat').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=BY[b.dataset.k];if(b.dataset.a==='go')return open_(f);mark(f,L()[f.k]?.s==='vu'?null:'vu')};
-$('q').oninput=()=>{nb=24;cat()};$('cgen').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p)S.cp=!S.cp;else S.cg=b.dataset.g;nb=24;const x=$('cgen').scrollLeft;cat();$('cgen').scrollLeft=x;const c=b.dataset.p?$('cgen').firstChild:$('cgen').querySelector('[data-g="'+S.cg+'"]');c.focus({preventScroll:true});c.scrollIntoView({inline:'center',block:'nearest',behavior:calme.matches?'auto':'smooth'});anime($('cat'),[{opacity:0},{opacity:1}],200)};$('suite').onclick=()=>{nb+=24;cat(true)};
+$('q').oninput=()=>{nb=24;cat()};$('cgen').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p)S.cp=!S.cp;else if(b.dataset.r)S.cr=!S.cr;else S.cg=b.dataset.g;nb=24;const x=$('cgen').scrollLeft;cat();$('cgen').scrollLeft=x;const c=b.dataset.p?$('cgen').firstChild:b.dataset.r?$('cgen').querySelector('[data-r]'):$('cgen').querySelector('[data-g="'+S.cg+'"]');c.focus({preventScroll:true});c.scrollIntoView({inline:'center',block:'nearest',behavior:calme.matches?'auto':'smooth'});anime($('cat'),[{opacity:0},{opacity:1}],200)};$('suite').onclick=()=>{nb+=24;cat(true)};
 async function start(){
  S.vue=etat().vue;vue(S.vue);chips();
  for(const x of ['plus','vu','autre'])$(x).disabled=true;

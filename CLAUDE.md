@@ -19,7 +19,8 @@ Exercices prévus, du plus simple au plus dur :
 2. corriger un résumé dans `films.json`
 3. changer la taille d'un texte ou d'un bouton (CSS)
 4. régler la distance du swipe
-5. écrire un bouton « Partager un film »
+5. proposer plus souvent un film récent (`tire()` et `recent()` dans `index.html`)
+6. écrire un bouton « Partager un film »
 
 ## Règles importantes
 
@@ -33,10 +34,10 @@ Exercices prévus, du plus simple au plus dur :
 |---|---|
 | `index.html` | Toute l'appli : page, styles et JavaScript, sans framework ni compilation |
 | `films.json` | Films choisis à la main (à modifier ici) |
-| `auto.json` | Films ajoutés automatiquement, pour arriver à 3 000 au total |
+| `auto.json` | Films ajoutés automatiquement, pour arriver à 3 400 au total |
 | `images.json` | Affiches et bandes-annonces des films choisis à la main |
 | `plateformes.json` | Plateformes où voir ces films |
-| `scripts/images.mjs` | Récupère tout cela chez TMDB (`CIBLE` = nombre total de films) |
+| `scripts/images.mjs` | Récupère tout cela chez TMDB (`CIBLE` = nombre total de films, `RECENTS` = places gardées pour les films récents) |
 | `.github/workflows/images.yml` | Lance ce script chaque nuit, et à chaque changement de `films.json` ou du script |
 
 Un film dans `films.json` :

@@ -96,7 +96,10 @@ if (rates.length) console.log('En échec : ' + rates.join(' ; '));
 // ---------------------------------------------------------------------------
 // Suite du catalogue : films connus et bien notés pris sur TMDB, écrits dans auto.json.
 // Les films de films.json, choisis à la main, ne sont jamais remplacés.
-const CIBLE = 3000;
+const CIBLE = 3400;
+// Places gardées dans la suite pour les films récents (quatre dernières années).
+const RECENTS = 700, DEPUIS = new Date().getFullYear() - 3;
+const recent = m => +m.release_date.slice(0, 4) >= DEPUIS;
 const jour = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
 const dejaIds = new Set(n.map(x => x.id)), dejaCles = new Set(films.map(key));
 let ancienne = [];
@@ -122,6 +125,7 @@ async function decouvre(q, pages, bonus) {
 await decouvre({ watch_region: 'FR', with_watch_monetization_types: 'flatrate|free|ads', 'vote_count.gte': 300, 'vote_average.gte': 6.2 }, 130, .7);
 await decouvre({ 'vote_count.gte': 1200, 'vote_average.gte': 6.4 }, 110, 0);
 await decouvre({ 'vote_count.gte': 80, 'vote_average.gte': 6.3, 'primary_release_date.gte': jour(540) }, 15, .6);
+await decouvre({ 'vote_count.gte': 60, 'vote_average.gte': 6, 'primary_release_date.gte': DEPUIS + '-01-01' }, 60, .3);
 await decouvre({ with_original_language: 'fr', 'vote_count.gte': 150, 'vote_average.gte': 6 }, 30, .4);
 
 const GENRE = { 878: 'sf', 18: 'dr', 53: 'th', 9648: 'th', 80: 'th', 28: 'ac', 35: 'co', 16: 'an', 27: 'ho', 12: 'av', 14: 'av', 37: 'av', 10749: 'dr', 36: 'dr', 10752: 'dr' };
@@ -149,7 +153,11 @@ function court(t) {
   const c = t.slice(0, 172); return c.slice(0, c.lastIndexOf(' ')).replace(/[\s,;:(]+$/, '') + '…';
 }
 
-const choisis = [...candidats.values()].sort((a, b) => b.s - a.s).slice(0, Math.round((CIBLE - films.length) * 1.12)), suite = [], cles = new Set(dejaCles);
+const places = Math.round((CIBLE - films.length) * 1.12), classes = [...candidats.values()].sort((a, b) => b.s - a.s);
+// Les meilleurs récents passent d'abord, les autres films prennent les places restantes.
+const neufs = new Set(classes.filter(c => recent(c.m)).slice(0, Math.round(RECENTS * 1.12)));
+for (const c of neufs) c.s += 100;
+const choisis = classes.sort((a, b) => b.s - a.s).slice(0, places), suite = [], cles = new Set(dejaCles);
 const attente = [...choisis];
 await Promise.all(Array.from({ length: 8 }, async () => {
   for (let c; (c = attente.shift());) {
@@ -172,6 +180,6 @@ if (auto.length < ancienne.length / 2) { console.log('::warning::Suite du catalo
 auto.sort((a, b) => a.id - b.id);
 await writeFile('auto.json', '{"maj":"' + jour(0) + '","films":[\n' + auto.map(x => JSON.stringify(x)).join(',\n') + '\n]}\n');
 const parGroupe = f => tri(auto.flatMap(f).reduce((o, x) => (o[x] = (o[x] || 0) + 1, o), {}));
-console.log(`SUITE : ${candidats.size} candidats, ${auto.length} films ajoutés, total ${films.length + auto.length}. Avec bande-annonce : ${auto.filter(x => x.v).length}, VF : ${auto.filter(x => x.l === 'fr').length}. Inclus quelque part : ${auto.filter(x => x.o).length}.`);
+console.log(`SUITE : ${candidats.size} candidats, ${auto.length} films ajoutés dont ${auto.filter(x => x.y >= DEPUIS).length} récents, total ${films.length + auto.length}. Avec bande-annonce : ${auto.filter(x => x.v).length}, VF : ${auto.filter(x => x.l === 'fr').length}. Inclus quelque part : ${auto.filter(x => x.o).length}.`);
 console.log('SUITE genres : ' + parGroupe(x => x.g) + '\nSUITE humeurs : ' + parGroupe(x => x.h) + '\nSUITE plateformes : ' + parGroupe(x => x.o || []));
 for (let i = 0; i < 25; i++) { const x = auto[Math.floor((i + .5) * auto.length / 25)]; console.log(`SUITE exemple | ${x.t} (${x.y}, ${x.d} min, ${x.r}) [${x.g}] [${x.h}] ${x.p}`); }

@@ -231,6 +231,9 @@ summary::-webkit-details-marker{display:none}summary span{color:var(--lime)}
 .coeur{background:#ff7c9c;color:#3a0716}.coeur svg{width:26px;height:26px;fill:currentColor}
 .ouis{display:flex;flex-wrap:wrap;gap:8px}.ouis span{display:inline-flex;align-items:center;gap:7px;padding:5px 13px;border-radius:99px;background:var(--in);font-size:15px;overflow-wrap:anywhere}.ouis svg{width:15px;height:15px;fill:#ff7c9c}
 #jeu .row{grid-template-columns:62px minmax(0,1fr) auto}#jeu .row>span{color:var(--soft);font-size:15px;white-space:nowrap}
+#jeu:is(.prep,.salon) .modes button{flex:1}#jeu h1+.modes{margin-top:-2px}.centre{text-align:center}#jerr{color:#ffc3a3}#jerr:empty{display:none}
+.joint{display:grid;grid-template-columns:1fr auto;gap:8px}#jcode{text-transform:uppercase;letter-spacing:.18em}#jcode::placeholder{letter-spacing:0;text-transform:none}
+.card.salon{display:grid;justify-items:center;gap:10px;text-align:center}.code{font-size:46px;font-weight:300;letter-spacing:.16em;line-height:1;margin-right:-.16em}#qr{width:min(230px,62vw);aspect-ratio:1;border-radius:18px;overflow:hidden;background:#fff}#qr svg{display:block;width:100%;height:100%}.card.salon button{min-width:min(230px,62vw)}
 @media(max-width:345px){body nav{--l:114px;--p:48px}}
 @media(min-width:680px){.vote .jim{aspect-ratio:auto;height:min(330px,36vh)}.vote .jtx{min-height:190px}}
 </style>
@@ -488,7 +491,7 @@ function ambiance(){
  if(vieux)return(f?teinte(f):Promise.resolve()).then(c=>{if(n===tlum)eclaire([[46,.7],c?[c[0][0],c[0][1]*.6]:[28,.5],[22,.6]],.85)});
  if(f)return teinte(f).then(c=>{if(n===tlum)eclaire(c)});
  // Jeu : la couleur de la personne qui joue, puis celle du film choisi.
- if(S.vue==='jeu')return J.etape==='fin'&&J.top?teinte(J.top.f).then(c=>{if(n===tlum)eclaire(c)}):eclaire([TON[J.j],TON[J.etape==='prep'||J.etape==='pret'?1:J.j],TON[J.etape==='prep'||J.etape==='pret'?2:J.j]],.72);
+ if(S.vue==='jeu')return J.etape==='fin'&&J.top?teinte(J.top.f).then(c=>{if(n===tlum)eclaire(c)}):eclaire([TON[J.j],...(['prep','pret','salon','attente'].includes(J.etape)?[TON[(J.j+1)%8],TON[(J.j+2)%8]]:[TON[J.j],TON[J.j]])],.72);
  // Ma liste : la couleur de ton genre dominant, puis celle du deuxième. Le catalogue reste calme.
  const [a,b]=S.vue==='liste'?mesGenres():[];
  if(!a)return eclaire();
@@ -505,9 +508,11 @@ function eclat(b,c){
 const nombre=n=>n.toLocaleString('fr-FR');
 const S={y:{},prep:null,vue:'film',cg:'',cp:false,hum:'',gen:'',sor:'',vin:false,cr:'',dur:'',cur:null,recents:[],hist:[],pos:-1};
 // Jeu à plusieurs : une couleur par personne [angle, saturation], et l'état de la partie.
-const TON=[[47,.95],[188,.85],[322,.8],[24,.95],[146,.6],[268,.85]];
-const J={etape:'prep',noms:['',''],n:10,films:[],ordre:[],votes:[],rangs:[],top:null,j:0,i:0,deja:new Set(),occupe:false};
+const TON=[[47,.95],[188,.85],[322,.8],[24,.95],[146,.6],[268,.85],[222,.85],[84,.75]];
+const J={etape:'prep',mode:'un',enligne:false,noms:['',''],n:10,films:[],ordre:[],votes:[],rangs:[],top:null,j:0,i:0,deja:new Set(),occupe:false};
 try{const n=JSON.parse(localStorage.getItem('films-joueurs')||'[]');if(Array.isArray(n)&&n.length>1)J.noms=n.slice(0,6).map(x=>String(x).slice(0,14))}catch(e){}
+// Partie en ligne : code, ma place (0 = celui qui a créé la partie), p = copie de la partie gardée dans la base.
+const N={code:'',place:-1,id:'',p:null,src:null,m:0,vuFin:0,fait:false,noms:[],votants:0,auto:null,lien:'',err:'',occupe:false};
 let vus={},last=null;
 try{vus=JSON.parse(localStorage.getItem('films-listes')||'{}')}catch(e){}
 const L=()=>vus;
@@ -598,7 +603,7 @@ function sync(){
  for(const b of document.querySelectorAll('#cat .tog'))b.setAttribute('aria-pressed',l[b.dataset.k]?.s==='vu');
  const nf=actifs_();$('nf').textContent=nf;$('nf').hidden=!nf;$('ouvre').setAttribute('aria-label',nf?'Filtres, '+nf+' actifs':'Filtres');$('efface').disabled=!nf;$('retour').disabled=!peutReculer();
  const n=pool().length;$('nb').textContent=n>1?'Voir les '+nombre(n)+' films':n?'Voir le seul film':'Aucun film';
- if(J.etape==='prep'&&$('jnb'))reserve();
+ if($('jnb'))reserve();
 }
 // Listes courtes : 4 films visibles, puis « Voir tout ».
 const CROIX='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
@@ -641,7 +646,7 @@ function vue(v,y=0){
  for(const b of n.querySelectorAll('button'))b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
  if(!change)return;
  if(v==='cat'&&catARefaire)cat();
- if(v==='jeu'&&J.etape==='prep')jeu();
+ if(v==='jeu'){if(J.etape==='prep')jeu();if(N.code)majN()}
  ambiance();
  scrollTo(0,y);const sens=Math.sign(PAGES.indexOf(v)-PAGES.indexOf(avant));
  anime($('v-'+v),[{opacity:0,transform:`translateX(${sens*28}px)`},{opacity:1,transform:'none'}],220);
@@ -811,7 +816,7 @@ $('q').oninput=()=>{nb=24;cat()};$('cgen').onclick=e=>{const b=e.target.closest(
 const couleurJ=i=>`--c:hsl(${TON[i][0]} ${TON[i][1]*100}% 66%)`;
 const COEUR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500S3.500 15.400 3.500 9.300C3.500 6.400 5.700 4.500 8 4.500c1.700 0 3.200 1 4 2.500.8-1.500 2.300-2.500 4-2.500 2.300 0 4.500 1.900 4.500 4.800 0 6.100-8.500 11.200-8.500 11.200Z"/></svg>';
 const melange=l=>{l=[...l];for(let i=l.length-1;i>0;i--){const k=Math.random()*(i+1)|0;[l[i],l[k]]=[l[k],l[i]]}return l};
-const nomJ=i=>J.noms[i].trim()||'Joueur '+(i+1);
+const nomJ=i=>(J.enligne?N.noms[i]||'':J.noms[i]).trim()||'Joueur '+(i+1);
 const gardeNoms=()=>{try{localStorage.setItem('films-joueurs',JSON.stringify(J.noms))}catch(e){}};
 // Films de la partie : surtout des films choisis à la main, plus connus, et jamais ceux des parties d'avant.
 function tirage(){
@@ -826,7 +831,7 @@ const texteJ=f=>`<p class="t">${esc(f.t)}</p><div class="fig">${f.d?`<b>${hm(f.d
 function reserve(){
  const n=pool().length,c=[HUM[S.hum],GEN[S.gen],DUR[S.dur],S.vin?'Vintage':SOR[S.sor],...MES].filter(Boolean);
  $('jnb').textContent=(n>1?nombre(n)+' films possibles':n?'1 film possible':'Aucun film possible')+(c.length?' : '+c.join(', '):'');
- $('jgo').disabled=n<3;$('jpeu').hidden=!F.length||n>=3;
+ $('jgo').disabled=n<3||(J.etape==='salon'&&joueursN().length<2)||N.occupe;$('jpeu').hidden=!F.length||n>=3;
 }
 // Classement : nombre de oui, puis coups de cœur, puis hasard (l'ordre de J.films est déjà mélangé).
 function classement(){
@@ -834,20 +839,42 @@ function classement(){
   .sort((a,b)=>b.oui-a.oui||b.coeur-a.coeur);
 }
 const ouisJ=x=>`<div class="ouis">${x.v.map((v,i)=>v?`<span style="${couleurJ(i)}"><i class="pt"></i>${esc(nomJ(i))}${v===2?COEUR:''}</span>`:'').join('')}</div>`;
+// Morceaux d'écran communs aux deux façons de jouer.
+const reglagesJ=()=>`<h3>Nombre de films</h3><div class="chips" role="group" aria-label="Nombre de films">${[5,10,15].map(x=>`<button data-j="n" data-n="${x}" aria-pressed="${x===J.n}">${x}</button>`).join('')}</div>
+   <h3>Films proposés</h3><div class="choix"><p id="jnb"></p><button data-j="filtres">Filtres</button></div><p id="jpeu" class="soft" hidden>Il faut au moins 3 films : enlève un filtre.</p>`;
+const champNom=()=>`<h3>Ton prénom</h3><input id="jnom" maxlength="14" autocomplete="off" enterkeyhint="done" aria-label="Ton prénom" placeholder="Prénom ou surnom" value="${esc(J.noms[0])}">`;
+const basFin=()=>!J.enligne||!N.code?'<button data-j="encore">Refaire une partie</button>':(N.place?`<p class="soft centre">${esc(nomHote())} peut relancer une partie avec vous.</p>`:'<button data-j="rejoue" class="main">Rejouer avec le même groupe</button>')+`<button data-j="quitte">${N.place?'Quitter':'Fermer la partie'}</button>`;
 const arret='<button data-j="stop">Arrêter</button>';
 function jeu(){
- const z=$('jeu'),n=J.noms.length;z.className=J.etape;z.style.cssText=couleurJ(J.j);
+ const z=$('jeu'),n=J.enligne&&J.etape!=='prep'?N.votants:J.noms.length;z.className=J.etape;z.style.cssText=couleurJ(J.j);
  if(J.etape==='prep'){
-  z.innerHTML=`<h1>Choisir à plusieurs</h1><div class="card"><p>Passez-vous le téléphone. Chacun dit oui ou non aux mêmes films, puis l'appli révèle celui qui plaît le plus.</p>
-   <h3>Qui joue ?</h3>${J.noms.map((x,i)=>`<div class="nom" style="${couleurJ(i)}"><i class="pt"></i><input data-i="${i}" maxlength="14" autocomplete="off" enterkeyhint="done" aria-label="Prénom du joueur ${i+1}" placeholder="Joueur ${i+1}" value="${esc(x)}">${n>2?`<button data-j="moins" data-i="${i}" class="croix" aria-label="Retirer ${esc(nomJ(i))}">${CROIX}</button>`:''}</div>`).join('')}${n<TON.length?'<button data-j="plus">Ajouter une personne</button>':''}
-   <h3>Nombre de films</h3><div class="chips" role="group" aria-label="Nombre de films">${[5,10,15].map(x=>`<button data-j="n" data-n="${x}" aria-pressed="${x===J.n}">${x}</button>`).join('')}</div>
-   <h3>Films proposés</h3><div class="choix"><p id="jnb"></p><button data-j="filtres">Filtres</button></div><p id="jpeu" class="soft" hidden>Il faut au moins 3 films : enlève un filtre.</p></div>
-   <button id="jgo" data-j="go" class="main grand">Commencer</button>`;reserve();
+  const chacun=J.mode==='chacun';
+  z.innerHTML=`<h1>Choisir à plusieurs</h1><div class="chips modes" role="group" aria-label="Façon de jouer"><button data-j="mode" data-m="un" aria-pressed="${!chacun}">Un téléphone</button><button data-j="mode" data-m="chacun" aria-pressed="${chacun}">Chacun le sien</button></div>`+(chacun?(N.lien?'':`<div class="card"><p>Crée la partie, les autres scannent le QR code. Tout le monde vote en même temps.</p>
+   ${champNom()}${reglagesJ()}</div>
+   <button id="jgo" data-j="cree" class="main grand">Créer la partie</button>`)+`
+   <div class="card"><h2>${N.lien?'Tu es invité !':'Rejoindre une partie'}</h2>${N.lien?champNom():''}
+   <h3>Code de la partie</h3><div class="joint"><input id="jcode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-label="Code de la partie" placeholder="5 lettres" value="${esc(N.lien)}"><button data-j="rejoint" class="${N.lien?'main':''}">Rejoindre</button></div></div>
+   ${N.lien?'<button data-j="sanslien">Créer plutôt ma partie</button>':''}<p id="jerr" role="alert">${esc(N.err)}</p>
+   <p class="soft">Les prénoms et les votes passent par une base en ligne en Europe (Firebase, de Google). Ils sont effacés quand la personne qui a créé la partie la ferme. Un surnom suffit.</p>`
+  :`<div class="card"><p>Passez-vous le téléphone. Chacun dit oui ou non aux mêmes films, puis l'appli révèle celui qui plaît le plus.</p>
+   <h3>Qui joue ?</h3>${J.noms.map((x,i)=>`<div class="nom" style="${couleurJ(i)}"><i class="pt"></i><input data-i="${i}" maxlength="14" autocomplete="off" enterkeyhint="done" aria-label="Prénom du joueur ${i+1}" placeholder="Joueur ${i+1}" value="${esc(x)}">${n>2?`<button data-j="moins" data-i="${i}" class="croix" aria-label="Retirer ${esc(nomJ(i))}">${CROIX}</button>`:''}</div>`).join('')}${n<6?'<button data-j="plus">Ajouter une personne</button>':''}
+   ${reglagesJ()}</div>
+   <button id="jgo" data-j="go" class="main grand">Commencer</button>`);if($('jnb'))reserve();
+ }else if(J.etape==='salon'){
+  const l=joueursN(),hote=!N.place;
+  z.innerHTML=`<div class="card salon"><p class="soft">Code de la partie</p><p class="code" aria-label="${N.code.split('').join(' ')}">${N.code}</p><div id="qr"></div><button data-j="invite" class="main">Inviter</button></div>
+   <div class="card"><h2>${l.length>1?l.length+' personnes':'En attente des autres'}</h2><div class="ouis" style="margin-top:12px" aria-live="polite">${l.map(([i,x])=>`<span style="${couleurJ(i)}"><i class="pt"></i>${esc(x.n||'Joueur '+(i+1))}${i===N.place?' (toi)':''}</span>`).join('')}</div></div>
+   ${hote?'<button id="jgo" data-j="lance" class="main grand">Commencer</button>':`<p class="soft centre">${esc(nomHote())} va lancer la partie.</p>`}${hote?`<div class="card">${reglagesJ()}</div>`:''}<button data-j="quitte">${hote?'Fermer la partie':'Quitter'}</button>`;
+  if(hote)reserve();poseQR();
+ }else if(J.etape==='attente'){
+  const l=joueursN(),v=N.p.votes||{},reste=l.filter(([i])=>!v['j'+i]),finis=l.length-reste.length;
+  z.innerHTML=`<div class="card"><h2>${reste.length?"C'est voté !":'Tout le monde a voté !'}</h2><div style="margin:12px 0 4px" aria-live="polite">${l.map(([i,x])=>`<div class="qui" style="${couleurJ(i)}"><i class="pt"></i><b>${esc(x.n||'Joueur '+(i+1))}</b><span>${v['j'+i]?'A fini':(x.p||0)+' sur '+J.films.length}</span></div>`).join('')}</div></div>
+   ${!reste.length?'<button data-j="reveleN" class="main grand">Révéler le film</button>':!N.place&&finis>1?'<button data-j="reveleN">Révéler sans attendre</button>':''}<button data-j="quitte">Quitter</button>`;
  }else if(J.etape==='passe'){
   z.innerHTML=`<div class="card tour"><b aria-hidden="true">${esc([...nomJ(J.j)][0].toUpperCase())}</b><p class="t">${J.j?'Passe le téléphone à':'À toi de jouer,'}<br>${esc(nomJ(J.j))}</p><p class="soft">${J.films.length} films. Un seul coup de cœur par personne : il départage les égalités. Les autres, on ne regarde pas !</p><button data-j="moi" class="main grand">C'est moi</button></div><div class="qui"><span>${J.j+1} sur ${n}</span>${arret}</div>`;
  }else if(J.etape==='vote'){
   const f=BY[J.ordre[J.i]],coeur=Object.values(J.votes[J.j]).includes(2);
-  z.innerHTML=`<div class="qui"><i class="pt"></i><b>${esc(nomJ(J.j))}</b><span>${J.i+1} sur ${J.films.length}</span>${arret}</div><div class="pas" aria-hidden="true">${J.ordre.map((x,i)=>`<i class="${i<=J.i?'on':''}"></i>`).join('')}</div>
+  z.innerHTML=`<div class="qui"><i class="pt"></i><b>${esc(nomJ(J.j))}</b><span>${J.i+1} sur ${J.films.length}</span>${J.enligne?'<button data-j="quitte">Quitter</button>':arret}</div><div class="pas" aria-hidden="true">${J.ordre.map((x,i)=>`<i class="${i<=J.i?'on':''}"></i>`).join('')}</div>
    <div class="card jf" id="jcarte"><div class="jim">${imageJ(f)}</div><div class="jtx">${texteJ(f)}</div></div>
    <div class="votes"><button data-j="non">Non</button><button data-j="coeur" class="coeur" aria-label="Coup de cœur${coeur?', déjà utilisé':''}"${coeur?' disabled':''}>${COEUR}</button><button data-j="oui" class="main">Oui</button></div>${J.i?'<button data-j="avant">Revenir au film d\'avant</button>':''}`;
   chargeImg(BY[J.ordre[J.i+1]]);
@@ -856,8 +883,8 @@ function jeu(){
  }else{
   const t=J.top,r=J.rangs.slice(1).filter(x=>x.oui).slice(0,3),ex=J.rangs.filter(x=>x.oui===t.oui&&x.coeur===t.coeur).length;
   z.innerHTML=t.oui?`<div class="card jf"><div class="jim" id="jim">${imageJ(t.f)}</div><div class="jtx" id="jres"><p class="ou">${t.oui===n?'Tout le monde a dit oui !':t.oui+' oui sur '+n+(ex>1?', choisi au hasard entre '+ex+' ex æquo':'')}</p>${texteJ(t.f)}${ouisJ(t)}</div></div>
-   <div id="jsuite" class="view"><button data-j="annonce" class="main grand">Voir la bande-annonce</button>${r.length?`<div class="card"><h2>Juste derrière</h2><div style="margin-top:12px">${r.map(x=>`<div class="row"><button class="mini" data-j="fiche" data-k="${x.f.k}" aria-label="Ouvrir ${esc(x.f.t)}">${art(x.f)}</button><div><b>${esc(x.f.t)}</b><small>${x.f.y}, ${hm(x.f.d)}</small></div><span>${x.oui} oui sur ${n}</span></div>`).join('')}</div></div>`:''}<button data-j="encore">Refaire une partie</button></div>`
-   :`<div class="card tour"><p class="t">Aucun oui !</p><p class="soft">Vous êtes difficiles. On essaie avec d'autres films ?</p><button data-j="go" class="main grand">Tirer d'autres films</button><button data-j="encore">Changer les réglages</button></div>`;
+   <div id="jsuite" class="view"><button data-j="annonce" class="main grand">Voir la bande-annonce</button>${r.length?`<div class="card"><h2>Juste derrière</h2><div style="margin-top:12px">${r.map(x=>`<div class="row"><button class="mini" data-j="fiche" data-k="${x.f.k}" aria-label="Ouvrir ${esc(x.f.t)}">${art(x.f)}</button><div><b>${esc(x.f.t)}</b><small>${x.f.y}, ${hm(x.f.d)}</small></div><span>${x.oui} oui sur ${n}</span></div>`).join('')}</div></div>`:''}<div id="jbas" class="view">${basFin()}</div></div>`
+   :`<div class="card tour"><p class="t">Aucun oui !</p><p class="soft">Vous êtes difficiles. On essaie avec d'autres films ?</p>${J.enligne?`<div id="jbas" class="view" style="width:100%">${basFin()}</div>`:'<button data-j="go" class="main grand">Tirer d\'autres films</button><button data-j="encore">Changer les réglages</button>'}</div>`;
   affiches();
  }
  ambiance();
@@ -871,7 +898,9 @@ function vote(v,b){
  const a=anime($('jcarte'),[{opacity:1,transform:'none'},{opacity:0,transform:v===2?'translateY(-70px) scale(1.04)':`translateX(${v?120:-120}px) rotate(${v?5:-5}deg)`}],v===2?300:190,{fill:'forwards',easing:'ease-in'});
  setTimeout(()=>{
   J.occupe=false;if(J.etape!=='vote')return;
-  if(++J.i<J.ordre.length){jeu();anime($('jcarte'),[{opacity:0,transform:'translateY(18px) scale(.97)'},{opacity:1,transform:'none'}],220);return}
+  if(J.enligne)avanceN();
+  if(++J.i<J.ordre.length){if(J.enligne)sauveN();jeu();anime($('jcarte'),[{opacity:0,transform:'translateY(18px) scale(.97)'},{opacity:1,transform:'none'}],220);return}
+  if(J.enligne)return finitN();
   if(++J.j<J.noms.length)return etapeJ('passe');
   J.j=0;J.rangs=classement();J.top=J.rangs[0];etapeJ('pret');
  },a?(v===2?300:190):0);
@@ -883,24 +912,206 @@ async function revele(){
  await amorce(z,'none');if(!t.isConnected)return;
  t.style.visibility=u.style.visibility='';if(S.vue==='jeu')eclat(z,'#ffe7a3cc');cascade([...t.children,...u.children]);
 }
-$('jeu').oninput=e=>{const i=e.target.dataset.i;if(i!=null){J.noms[i]=e.target.value;gardeNoms()}};
-$('jeu').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();e.target.blur()}};
+$('jeu').oninput=e=>{const i=e.target.dataset.i;if(i!=null){J.noms[i]=e.target.value;gardeNoms()}if(e.target.id==='jnom'){J.noms[0]=e.target.value;gardeNoms()}if(e.target.id==='jcode')e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'')};
+$('jeu').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();e.target.blur();if(e.target.id==='jcode')rejoint()}};
 $('jeu').onclick=e=>{
  const b=e.target.closest('button'),a=b?.dataset.j;if(!a)return;
  if(a==='plus'){J.noms.push('');gardeNoms();jeu();return $('jeu').querySelector(`input[data-i="${J.noms.length-1}"]`).focus()}
  if(a==='moins'){J.noms.splice(b.dataset.i,1);gardeNoms();return jeu()}
  if(a==='n'){J.n=+b.dataset.n;jeu();return $('jeu').querySelector(`[data-n="${J.n}"]`).focus({preventScroll:true})}
  if(a==='filtres')return $('filtres').showModal();
+ if(a==='mode'){J.mode=b.dataset.m;N.err='';jeu();return $('jeu').querySelector(`[data-m="${J.mode}"]`).focus({preventScroll:true})}
+ if(a==='sanslien'){N.lien='';return jeu()}
+ if(a==='cree')return cree();
+ if(a==='rejoint')return rejoint();
+ if(a==='invite')return invite();
+ if(a==='lance')return lance();
+ if(a==='reveleN')return reveleN();
+ if(a==='rejoue')return ordreN({etat:'salon',films:null,votes:null,g:null});
+ if(a==='quitte')return quitte();
  if(a==='go')return commence();
  if(a==='moi'){J.ordre=melange(J.films.map(f=>f.k));J.i=0;return etapeJ('vote')}
  if(a==='non'||a==='oui'||a==='coeur')return vote({non:0,oui:1,coeur:2}[a],b);
- if(a==='avant'){if(J.occupe)return;delete J.votes[J.j][J.ordre[--J.i]];jeu();return anime($('jcarte'),[{opacity:0,transform:'translateX(-40px)'},{opacity:1,transform:'none'}],200)}
+ if(a==='avant'){if(J.occupe)return;delete J.votes[J.j][J.ordre[--J.i]];if(J.enligne)sauveN();jeu();return anime($('jcarte'),[{opacity:0,transform:'translateX(-40px)'},{opacity:1,transform:'none'}],200)}
  if(a==='stop'){const av={etape:J.etape,j:J.j};J.j=0;etapeJ('prep',-1);const films=J.films;return say('Partie arrêtée',()=>{if(J.etape==='prep'&&J.films===films&&J.votes.length===J.noms.length){J.j=av.j;etapeJ(av.etape)}})}
  if(a==='revele')return revele();
- if(a==='encore')return etapeJ('prep',-1);
- if(a==='fiche')return open_(BY[b.dataset.k]);
+ if(a==='encore'){J.enligne=false;J.j=0;return etapeJ('prep',-1)}
+ if(a==='fiche')return open_(J.films.find(f=>f.k===b.dataset.k));
  if(a==='annonce'){open_(J.top.f);return $('scene').querySelector('button')?.click()}
 };
+
+// ---------------------------------------------------------------------------
+// Partie en ligne : chacun sur son téléphone. La base (Firebase) garde une partie par code, pendant 6 heures au plus :
+// { t: date, etat: 'salon' | 'vote' | 'fin', m: numéro de la manche, films: 'cle|cle|...', g: place du film gagnant,
+//   joueurs: { j0: { id, n: prénom, p: films déjà votés } }, votes: { j0: '0120...' } }   (0 non, 1 oui, 2 coup de cœur)
+// Cette adresse est publique : ce sont les règles de firebase-regles.json, recopiées dans Firebase, qui protègent la base.
+const BASE='https://on-regarde-quoi-2e340-default-rtdb.europe-west1.firebasedatabase.app';
+const VIE=6*36e5,LETTRES='ABCDEFGHJKLMNPQRSTUVWXYZ';
+const hasard=(n,l)=>Array.from(crypto.getRandomValues(new Uint32Array(n)),x=>l[x%l.length]).join('');
+const joueursN=()=>Object.entries(N.p?.joueurs||{}).filter(x=>x[1]).map(([k,x])=>[+k.slice(1),x]).sort((a,b)=>a[0]-b[0]);
+const nomHote=()=>N.p?.joueurs?.j0?.n||'Joueur 1';
+const lis=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const ecris=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+// Une demande à la base, essayée quatre fois si le réseau coupe. « refus » veut dire que les règles ont dit non.
+async function req(chemin,method='GET',corps){
+ for(let i=0;i<4;i++){
+  let x;try{x=await fetch(`${BASE}/parties/${chemin}.json`,{method,body:corps===undefined?undefined:JSON.stringify(corps)});if(x.status>=500)throw 0}catch(e){await pause(500*(i+1));continue}
+  if(x.ok)return x.json();
+  throw Object.assign(Error('refus'),{refus:true});
+ }
+ throw Error('réseau');
+}
+const probleme=e=>e?.refus?'La base a refusé. Réessaie dans un instant.':'Pas de connexion. Vérifie ton réseau et réessaie.';
+// Évite les doubles appuis et affiche l'erreur s'il y en a une.
+async function essaie(f){
+ if(N.occupe)return;N.occupe=true;N.err='';for(const b of $('jeu').querySelectorAll('[data-j=cree],[data-j=rejoint],[data-j=lance],[data-j=reveleN],[data-j=rejoue]'))b.disabled=true;
+ try{await f()}catch(e){N.err=e.texte||probleme(e);if(!$('jerr'))say(N.err)}
+ N.occupe=false;if(J.etape!=='fin'&&J.etape!=='vote')jeu();else for(const b of $('jeu').querySelectorAll('[data-j=rejoue]'))b.disabled=false;
+}
+const dis=t=>Object.assign(Error(t),{texte:t});
+const sauveN=()=>ecris('films-partie',N.code?{code:N.code,place:N.place,id:N.id,t:N.t,m:N.m,vuFin:N.vuFin,fait:N.fait,ordre:J.ordre,i:J.i,votes:J.votes[N.place]||{}}:null);
+function entreN(code,place,id){
+ Object.assign(N,{code,place,id,p:null,m:0,vuFin:0,fait:false,lien:'',err:'',t:Date.now()});J.enligne=true;J.j=place;J.votes=[];J.ordre=[];J.i=0;sauveN();
+}
+const cree=()=>essaie(async()=>{
+ const id=hasard(12,LETTRES),n=J.noms[0].trim();
+ for(let i=0;;i++){
+  const code=hasard(5,LETTRES),p={t:{'.sv':'timestamp'},etat:'salon',m:0,joueurs:{j0:{id,n,p:0}}};
+  try{await req(code,'PUT',p)}catch(e){if(e.refus&&i<2)continue;throw e}
+  ecris('films-parties',[...lis('films-parties',[]),{code,t:Date.now()}].slice(-20));
+  entreN(code,0,id);N.p={...p,t:Date.now()};etapeJ('salon');return ecoute();
+ }
+});
+const rejoint=()=>essaie(async()=>{
+ const code=($('jcode').value||'').trim();if(!/^[A-Z]{5}$/.test(code))throw dis('Le code fait 5 lettres.');N.lien=N.lien&&code;
+ let p=null;try{p=await req(code)}catch(e){if(!e.refus)throw e}
+ if(!p?.joueurs)throw dis('Aucune partie avec ce code. Vérifie les lettres.');
+ const id=hasard(12,LETTRES),n=J.noms[0].trim();
+ for(let i=0;i<8;i++){
+  if(p.joueurs['j'+i])continue;const moi={id,n,p:0};
+  try{await req(`${code}/joueurs/j${i}`,'PUT',moi)}catch(e){if(e.refus)continue;throw e}
+  entreN(code,i,id);p.joueurs['j'+i]=moi;N.p=p;etapeJ('salon');ecoute();return;
+ }
+ throw dis('La partie est complète (8 personnes).');
+});
+// Écoute la partie : la base envoie chaque changement dès qu'il arrive.
+function ecoute(){
+ N.src?.close();if(!N.code)return;
+ const code=N.code,s=N.src=new EventSource(`${BASE}/parties/${code}.json`),ici=()=>s===N.src&&N.code===code;
+ const pose=(chemin,v)=>{
+  const c=chemin.split('/').filter(Boolean);if(!c.length){N.p=v;return}
+  let o=N.p||={};for(const x of c.slice(0,-1))o=o[x]||={};
+  const k=c[c.length-1];if(v===null)delete o[k];else o[k]=v;
+ };
+ s.addEventListener('put',e=>{if(!ici())return;const d=JSON.parse(e.data);pose(d.path,d.data);majN()});
+ s.addEventListener('patch',e=>{if(!ici())return;const d=JSON.parse(e.data);for(const k in d.data)pose(d.path+'/'+k,d.data[k]);majN()});
+ s.onerror=async()=>{
+  if(!ici()||s.readyState!==2)return;
+  // Coupure complète : on regarde si la partie existe encore, puis on se rebranche.
+  await pause(2000);if(!ici())return;
+  try{N.p=await req(code)}catch(e){if(e.refus&&ici())N.p=null}
+  if(!ici())return;majN();if(N.code)ecoute();
+ };
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&N.code)ecoute()});
+const filmN=k=>BY[k]||{k,t:k.replace(/-\d{4}$/,'').replace(/-/g,' '),y:+k.slice(-4),d:0,r:'',g:[],h:[],p:''};
+// La partie a changé : on affiche le bon écran.
+async function majN(){
+ const p=N.p;if(!N.code)return;
+ if(!p?.joueurs)return finN(J.etape==='fin'?'':'La partie a été fermée.');
+ N.noms=Array.from({length:8},(x,i)=>p.joueurs['j'+i]?.n||N.noms[i]||'');
+ if(p.etat==='salon'){if(J.etape==='salon')return jeu();return etapeJ('salon')}
+ if(!p.films)return;
+ await N.auto;if(N.p!==p&&N.p?.m!==p.m||!N.code)return;
+ if(p.etat==='vote'){
+  if(N.m!==p.m){
+   N.m=p.m;N.fait=false;J.films=p.films.split('|').map(filmN);J.ordre=melange(J.films.map(f=>f.k));J.votes=Array.from({length:8},()=>({}));J.j=N.place;J.i=0;J.occupe=false;say('');sauveN();chargeImg(filmN(J.ordre[0]));if(p.joueurs['j'+N.place]?.p){J.i=-1;avanceN();J.i=0}
+   if(S.vue!=='jeu')say('La partie commence ! Va dans Jeu.');
+   return etapeJ('vote');
+  }
+  if(N.fait)J.etape==='attente'?jeu():etapeJ('attente');
+  return;
+ }
+ if(N.vuFin===p.m)return;
+ if(S.vue!=='jeu')return say('Le film est choisi ! Va dans Jeu.');
+ N.vuFin=N.m=p.m;resultatN(p);sauveN();revele();
+}
+function resultatN(p){
+ const c=p.films.split('|'),v=p.votes||{};J.films=c.map(filmN);
+ J.votes=Array.from({length:8},(x,i)=>{const t=v['j'+i],o={};if(t)c.forEach((k,n)=>{if(+t[n])o[k]=+t[n]});return o});
+ N.votants=Object.keys(v).length;J.j=N.place;J.rangs=classement();
+ // Le gagnant est tiré par un seul téléphone : tous affichent le même, même en cas d'égalité.
+ const g=J.rangs.findIndex(x=>x.f.k===c[p.g]);if(g>0)J.rangs.unshift(...J.rangs.splice(g,1));J.top=J.rangs[0];
+}
+// Envoie un changement de la partie, puis l'applique tout de suite ici.
+const ordreN=x=>essaie(()=>req(N.code,'PATCH',x));
+const lance=()=>essaie(async()=>{await N.auto;const f=tirage();await req(N.code,'PATCH',{etat:'vote',films:f.map(x=>x.k).join('|'),m:(N.p.m||0)+1,votes:null,g:null})});
+// Dit aux autres où j'en suis (sans dire ce que j'ai voté).
+const avanceN=()=>{req(`${N.code}/joueurs/j${N.place}`,'PATCH',{id:N.id,p:Math.min(15,J.i+1)}).catch(()=>{})};
+async function finitN(){
+ N.fait=true;sauveN();etapeJ('attente');
+ const v=J.votes[N.place],t=N.p.films.split('|').map(k=>v[k]||0).join(''),m=N.m;
+ for(;;){
+  try{await req(`${N.code}/votes/j${N.place}`,'PUT',t);return}catch(e){if(e.refus)return}
+  say('Pas de connexion, je réessaie.');await pause(3000);if(!N.code||N.m!==m||J.etape!=='attente')return;
+ }
+}
+const reveleN=()=>essaie(async()=>{
+ const c=N.p.films.split('|');resultatN({...N.p,g:-1});
+ try{await req(N.code,'PATCH',{etat:'fin',g:c.indexOf(J.top.f.k)})}catch(e){if(!e.refus)throw e} // refus : quelqu'un vient de le révéler
+});
+// Fin de la partie en ligne sur ce téléphone.
+function finN(t){
+ N.src?.close();N.src=null;N.code='';sauveN();
+ if(J.etape==='fin'){if($('jbas'))$('jbas').innerHTML=basFin()}else{J.enligne=false;J.j=0;etapeJ('prep',-1)}
+ if(t)say(t);
+}
+function quitte(){
+ const c=N.code,i=N.place,seul=joueursN().length<2;if(!c)return finN();
+ if(!i&&!seul&&J.etape!=='fin'&&!confirm('Fermer la partie pour tout le monde ?'))return;
+ finN();
+ if(i)req(`${c}/votes/j${i}`,'DELETE').catch(()=>{}).then(()=>req(`${c}/joueurs/j${i}`,'DELETE')).catch(()=>{});
+ else req(c,'DELETE').then(()=>oublie(c)).catch(()=>{});
+}
+const oublie=c=>ecris('films-parties',lis('films-parties',[]).filter(x=>x.code!==c));
+const lienN=()=>location.origin+location.pathname+'?partie='+N.code;
+async function invite(){
+ const url=lienN(),text='On choisit un film ensemble ? Code : '+N.code;
+ try{if(navigator.share&&matchMedia('(pointer:coarse)').matches)return await navigator.share({title:'On regarde quoi',text,url});await navigator.clipboard.writeText(url);say('Lien copié')}
+ catch(e){if(e?.name!=='AbortError')say('Donne le code '+N.code)}
+}
+// QR code du lien, dessiné par qrcode.js (chargé seulement ici).
+let qr=['',''];
+async function poseQR(){
+ const c=N.code;
+ if(qr[0]!==c)try{
+  const {qrcode}=await import('./qrcode.js'),q=qrcode(0,'M');q.addData(lienN());q.make();const n=q.getModuleCount();let d='';
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x+3} ${y+3}h1v1h-1Z`;
+  qr=[c,`<svg viewBox="0 0 ${n+6} ${n+6}" shape-rendering="crispEdges" role="img" aria-label="QR code pour rejoindre la partie"><path fill="#fff" d="M0 0h${n+6}v${n+6}H0Z"/><path fill="#04170d" d="${d}"/></svg>`];
+ }catch(e){return}
+ if($('qr')&&N.code===c)$('qr').innerHTML=qr[1];
+}
+// Au démarrage : reprendre la partie en cours, ouvrir une invitation, effacer mes anciennes parties.
+async function repriseN(){
+ const lien=(new URLSearchParams(location.search).get('partie')||'').toUpperCase(),g=lis('films-partie',null);
+ if(/^[A-Z]{5}$/.test(lien)){
+  history.replaceState({vue:'film',n:0},'',location.pathname);history.pushState({vue:'jeu',n:1},'');
+  if(g?.code!==lien){N.lien=lien;J.mode='chacun'}vue('jeu');jeu();
+ }
+ for(const x of lis('films-parties',[]))if(x.code!==g?.code||Date.now()-x.t>VIE)req(x.code,'DELETE').then(()=>oublie(x.code)).catch(()=>{});
+ if(!g||Date.now()-g.t>VIE||(N.lien&&g.code!==N.lien)){if(g)ecris('films-partie',null);return}
+ let p;try{p=await req(g.code)}catch(e){if(!e.refus)return}
+ if(p?.joueurs?.['j'+g.place]?.id!==g.id){ecris('films-partie',null);return}
+ if(N.code)return;
+ entreN(g.code,g.place,g.id);Object.assign(N,{t:g.t,p,m:g.m,fait:g.fait,vuFin:g.vuFin});J.mode='chacun';
+ if(p.films&&p.m===g.m){
+  await N.auto;J.films=p.films.split('|').map(filmN);J.ordre=g.ordre;J.i=g.i;J.votes=Array.from({length:8},()=>({}));J.votes[g.place]=g.votes;
+  N.noms=Array.from({length:8},(x,i)=>p.joueurs['j'+i]?.n||'');
+  if(p.etat==='vote')g.fait?(p.votes?.['j'+g.place]?etapeJ('attente'):finitN()):etapeJ('vote');
+  else if(p.etat==='fin'&&g.vuFin===p.m){resultatN(p);etapeJ('fin')}
+ }
+ sauveN();ecoute();
+}
 async function start(){
  S.vue=etat().vue;vue(S.vue);chips();jeu();
  for(const x of ['plus','vu','autre'])$(x).disabled=true;
@@ -909,7 +1120,7 @@ async function start(){
   $('fiche').innerHTML='<p class="t">Le catalogue ne se charge pas</p><p>Vérifie ta connexion, puis réessaie.</p><div class="l"><button id="retry" class="main">Réessayer</button></div>';
   $('retry').onclick=start;return}
  $('ncat').textContent=nombre(F.length)+' films';
- vue(S.vue);chips();cat();lists();jeu();$('autre').disabled=false;S.cur?show():next();entre(0);suite();
+ vue(S.vue);chips();cat();lists();jeu();$('autre').disabled=false;S.cur?show():next();entre(0);N.auto=suite();repriseN();
 }
 start();
 }

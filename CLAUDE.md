@@ -26,6 +26,7 @@ Exercices prévus, du plus simple au plus dur :
 
 - Le dépôt est public. Ne jamais écrire la clé TMDB, un mot de passe ou une information personnelle dans un fichier, un commit ou une conversation. La clé est dans le secret GitHub `TMDB_KEY`.
 - Garder la mention de TMDB et de JustWatch dans l'appli : c'est une condition d'utilisation. L'usage doit rester non commercial (ni pub, ni paiement).
+- L'adresse de la base Firebase (`BASE` dans `index.html`) est publique, c'est normal : ce sont les règles de `firebase-regles.json` qui protègent la base. Si on change ce fichier, il faut aussi recopier les règles dans la console Firebase (Realtime Database, onglet Règles). Ne jamais mettre de clé privée ou de compte de service dans le dépôt. Rester sur l'offre gratuite Spark.
 - Ne pas modifier à la main `images.json`, `plateformes.json` et `auto.json` : le script de nuit les réécrit.
 
 ## Fichiers
@@ -38,6 +39,8 @@ Exercices prévus, du plus simple au plus dur :
 | `images.json` | Affiches et bandes-annonces des films choisis à la main |
 | `plateformes.json` | Plateformes où voir ces films |
 | `scripts/images.mjs` | Récupère tout cela chez TMDB (`CIBLE` = nombre total de films, `RECENTS` = places gardées pour les films récents) |
+| `firebase-regles.json` | Règles de sécurité de la base du jeu en ligne |
+| `qrcode.js` | Dessine le QR code du jeu (bibliothèque qrcode-generator, licence MIT, à ne pas modifier) |
 | `.github/workflows/images.yml` | Lance ce script chaque nuit, et à chaque changement de `films.json` ou du script |
 
 Un film dans `films.json` :
@@ -61,6 +64,7 @@ Un film dans `films.json` :
 - `say()` : petit message en bas
 - `amorce()`, `couleurs()`, `arrive()` : transition du mode Vintage (réglages `DUREE` et `IMAGE`)
 - `jeu()`, `vote()`, `classement()`, `revele()` : jeu à plusieurs (l'état de la partie est dans `J`, les couleurs des joueurs dans `TON`)
+- `cree()`, `rejoint()`, `ecoute()`, `majN()`, `quitte()` : jeu en ligne, chacun sur son téléphone (l'état est dans `N`)
 - `COULEUR`, `mesGenres()`, `ambiance()`, `eclaire()` : lumières
 
 Les listes de chaque personne restent dans son navigateur (`localStorage`). Ne pas renommer `films-listes` ni changer la façon de fabriquer la clé d'un film (`key()`), sinon elles sont perdues.
@@ -74,7 +78,7 @@ Les listes de chaque personne restent dans son navigateur (`localStorage`). Ne p
 - La barre du bas reste visible pendant le swipe (`overflow-x: clip` sur `html` et `main`).
 - Chaque genre a une couleur fixe. « Ma liste » prend la lumière du genre dominant, le catalogue garde la lumière citron.
 - Le bouton « Vintage » propose seulement les films d'avant 2000 et change l'ambiance de l'écran Film (couleurs dans `:root.vintage`). Éteint, aucun film d'avant 2000 n'est proposé. « Ma liste » et le catalogue gardent leurs couleurs. La transition s'ouvre en cercle depuis le bouton, avec une lueur discrète, puis un compte à rebours 3, 2, 1 sur l'image.
-- Le jeu se joue à plusieurs sur un seul téléphone (2 à 6 personnes). Les votes restent secrets jusqu'à la fin. Le film avec le plus de « oui » gagne, puis les coups de cœur, puis le hasard. On vote avec les boutons, pas en glissant.
+- Le jeu se joue à plusieurs, sur un seul téléphone (2 à 6 personnes) ou chacun sur le sien avec un code ou un QR code (2 à 8 personnes), sans compte. Les votes restent secrets jusqu'à la fin. Le film avec le plus de « oui » gagne, puis les coups de cœur, puis le hasard. On vote avec les boutons, pas en glissant.
 - Les boutons ne bougent pas d'un film à l'autre.
 - Respecter le réglage « réduire les animations » du téléphone.
 

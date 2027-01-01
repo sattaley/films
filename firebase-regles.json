@@ -1,0 +1,46 @@
+{
+  "rules": {
+    "parties": {
+      "$code": {
+        ".read": "!data.exists() || data.child('t').val() > now - 21600000",
+        ".write": "!newData.exists() || ((!data.exists() || data.child('t').val() < now - 21600000) && newData.child('t').val() === now && newData.hasChildren(['etat', 'm', 'joueurs']))",
+        ".validate": "$code.matches(/^[A-Z]{5}$/)",
+        "t": { ".validate": "newData.isNumber()" },
+        "etat": {
+          ".write": "data.exists() && newData.exists()",
+          ".validate": "newData.val() === 'salon' || newData.val() === 'vote' || newData.val() === 'fin'"
+        },
+        "m": {
+          ".write": "data.exists() && newData.exists()",
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 1000"
+        },
+        "films": {
+          ".write": "data.parent().child('t').exists()",
+          ".validate": "newData.isString() && newData.val().length < 2000 && newData.val().matches(/^[a-z0-9|-]+$/)"
+        },
+        "g": {
+          ".write": "data.parent().child('t').exists() && (!data.exists() || !newData.exists())",
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 15"
+        },
+        "joueurs": {
+          "$j": {
+            ".write": "data.parent().parent().child('t').exists() && (!data.exists() || !newData.exists() || data.child('id').val() === newData.child('id').val())",
+            ".validate": "$j.matches(/^j[0-7]$/) && newData.hasChildren(['id', 'n'])",
+            "id": { ".validate": "newData.isString() && newData.val().length <= 20" },
+            "n": { ".validate": "newData.isString() && newData.val().length <= 14" },
+            "p": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 15" },
+            "$autre": { ".validate": false }
+          }
+        },
+        "votes": {
+          ".write": "!newData.exists()",
+          "$j": {
+            ".write": "data.parent().parent().child('etat').val() === 'vote'",
+            ".validate": "$j.matches(/^j[0-7]$/) && newData.isString() && newData.val().matches(/^[012]{1,15}$/)"
+          }
+        },
+        "$autre": { ".validate": false }
+      }
+    }
+  }
+}

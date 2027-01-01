@@ -277,8 +277,9 @@ const GEN={sf:'Science-fiction',dr:'Drame',th:'Thriller',ac:'Action',co:'Comédi
 // Récents : les quatre dernières années, l'année en cours comprise.
 const DEPUIS=new Date().getFullYear()-3,recent=f=>f.y>=DEPUIS;
 // Vintage : les films du 20e siècle, proposés seulement quand le bouton Vintage est allumé.
-const vintage=f=>f.y<2000,SOR={r:'Depuis '+DEPUIS};
-const epoque=f=>S.vin?vintage(f):S.sor==='r'?recent(f):!vintage(f);
+// DEFAUT : année à partir de laquelle un film est proposé quand on n'a rien choisi dans « Sortie ».
+const DEFAUT=2015,vintage=f=>f.y<2000,SOR={r:'Depuis '+DEPUIS,d:'Depuis 2000'};
+const epoque=f=>S.vin?vintage(f):S.sor==='r'?recent(f):S.sor==='d'?!vintage(f):f.y>=DEFAUT;
 const DUR={105:'Moins de 1 h 45',130:'Moins de 2 h 10',150:'Moins de 2 h 30'};
 
 // Le catalogue est dans films.json : t titre, y année, d minutes, r réalisation, g genres, h humeurs, p résumé, i dessin.
@@ -669,7 +670,7 @@ addEventListener('popstate',()=>{clearTimeout(retourne);retourne=0;if($('filtres
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)aller(b.dataset.v)};
 function chips(){
  $('vin').setAttribute('aria-pressed',S.vin);$('sorb').hidden=S.vin;
- for(const [id,o,tout] of [['hum',HUM,"Peu importe"],['gen',GEN,'Tous'],['sor',SOR,'Depuis 2000'],['dur',DUR,'Peu importe']]){
+ for(const [id,o,tout] of [['hum',HUM,"Peu importe"],['gen',GEN,'Tous'],['sor',SOR,'Depuis '+DEFAUT],['dur',DUR,'Peu importe']]){
   const e=$(id);
   if(!e.children.length)e.innerHTML=[['',tout],...Object.entries(o)].map(([k,v])=>`<button data-v="${k}">${v}</button>`).join('');
   for(const b of e.children)b.setAttribute('aria-pressed',b.dataset.v===S[id]);

@@ -77,7 +77,7 @@ Les listes de chaque personne restent dans son navigateur (`localStorage`). Ne p
 - Dans « Ma liste », on voit 4 films puis « Voir tout ».
 - La barre du bas reste visible pendant le swipe (`overflow-x: clip` sur `html` et `main`).
 - Chaque genre a une couleur fixe. « Ma liste » prend la lumière du genre dominant, le catalogue garde la lumière citron.
-- Le bouton « Vintage » propose seulement les films d'avant 2000 et change l'ambiance de l'écran Film (couleurs dans `:root.vintage`). Éteint, aucun film d'avant 2000 n'est proposé. « Ma liste » et le catalogue gardent leurs couleurs. La transition s'ouvre en cercle depuis le bouton, avec une lueur discrète, puis un compte à rebours 3, 2, 1 sur l'image.
+- Le bouton « Vintage » propose seulement les films d'avant 2000 et change l'ambiance de l'écran Film (couleurs dans `:root.vintage`). Éteint, les films proposés datent de 2015 ou après (`DEFAUT`), sauf si on choisit « Depuis 2000 » dans les filtres. « Ma liste » et le catalogue gardent leurs couleurs. La transition s'ouvre en cercle depuis le bouton, avec une lueur discrète, puis un compte à rebours 3, 2, 1 sur l'image.
 - Le jeu se joue à plusieurs, sur un seul téléphone (2 à 6 personnes) ou chacun sur le sien avec un code ou un QR code (2 à 8 personnes), sans compte. Les votes restent secrets jusqu'à la fin. Le film avec le plus de « oui » gagne, puis les coups de cœur, puis le hasard. On vote avec les boutons, pas en glissant.
 - Les boutons ne bougent pas d'un film à l'autre.
 - Respecter le réglage « réduire les animations » du téléphone.

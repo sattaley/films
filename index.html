@@ -11,11 +11,20 @@
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500&display=swap">
 <style>
-:root{--bg:#04170d;--card:#ffffff17;--in:#ffffff14;--line:#ffffff1f;--ink:#fff;--soft:#c3d8ca;--lime:#d8ee35;--blue:#1c70d6;--sky:#8cc6ff;--org:#ff9a62;color-scheme:dark}
+:root{--bg:#04170d;--card:#ffffff17;--in:#ffffff14;--line:#ffffff1f;--ink:#fff;--soft:#c3d8ca;--lime:#d8ee35;--blue:#1c70d6;--sky:#8cc6ff;--org:#ff9a62;--haut:#0d3f27;--milieu:#072819;--sombre:#062216;--puce:#0a3320b3;--fond:#0b2e1c;--nav:#164a30;--clair:#e9f5ec;--encre:#0b2c1b;--vide:#133b27;--voile:#04170dd9;color-scheme:dark}
+/* Mode vintage : vert olive, moutarde et brique, comme une vieille salle de cinéma. Pour changer l'ambiance, modifier ces couleurs. */
+:root.vintage{--haut:#45521f;--milieu:#262e14;--bg:#12150a;--card:#ffe9b817;--in:#ffe9b81a;--line:#ffe2a62e;--ink:#fff4dc;--soft:#dccda6;--lime:#eab84a;--blue:#a5452a;--sombre:#1e210f;--puce:#333a1ab3;--fond:#282d15;--nav:#4b5424;--clair:#f8e8c4;--encre:#33260c;--vide:#333a1a;--voile:#16170ad9}
+/* Ces trois couleurs savent passer en douceur d'une ambiance à l'autre. */
+@property --haut{syntax:'<color>';inherits:true;initial-value:#0d3f27}@property --milieu{syntax:'<color>';inherits:true;initial-value:#072819}@property --bg{syntax:'<color>';inherits:true;initial-value:#04170d}
+:root{transition:--haut .6s,--milieu .6s,--bg .6s}
+/* Grain de pellicule et bords assombris, posés derrière les boutons. */
+#grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .6s;background:radial-gradient(120% 90% at 50% 42%,#0000 55%,#0b0a0099),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .9 0 0 0 0 .7 0 0 0 .6 -.25'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E")}
+.vintage #grain{opacity:1}
+#scene :is(.ph,svg){transition:opacity .25s,filter .6s}.vintage #scene :is(.ph,svg){filter:sepia(.42) saturate(.9) contrast(1.04)}
 *{box-sizing:border-box;min-width:0}
 html{overflow-anchor:none;overflow-x:clip}
 main{overflow-x:clip} /* la fiche qu'on glisse ne doit jamais élargir la page, sinon la barre du bas est poussée hors de l'écran */
-body{margin:0;min-height:100vh;background:linear-gradient(#0d3f27,#072819 420px,#04170d 900px) no-repeat,var(--bg);color:var(--ink);font:400 16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;color-scheme:dark}
+body{margin:0;min-height:100vh;background:linear-gradient(var(--haut),var(--milieu) 420px,var(--bg) 900px) no-repeat,var(--bg);color:var(--ink);font:400 16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;color-scheme:dark}
 h1,h2,h3,p{margin:0;font-weight:400}
 h1{font-size:clamp(32px,5vw,42px);line-height:1.08;font-weight:300;max-width:9.5em;text-wrap:balance}
 h2{font-size:20px}
@@ -36,8 +45,8 @@ button:disabled{opacity:.5;cursor:default}
 #verre i.on{opacity:1}
 .eclat{position:fixed;z-index:2;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;pointer-events:none}
 /* Salle obscure pendant la bande-annonce. */
-.tete,#hum,.act,#fiche,nav,#lum{transition:opacity .6s}
-.cine :is(.tete,#hum,#fiche){opacity:.3}.cine .act{opacity:.45}.cine nav{opacity:.55}
+.tete,.rang,.act,#fiche,nav,#lum{transition:opacity .6s}
+.cine :is(.tete,.rang,#fiche){opacity:.3}.cine .act{opacity:.45}.cine nav{opacity:.55}
 /* Appui : léger enfoncement, sans le flash gris du téléphone. */
 button,a,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button,.btn{user-select:none;-webkit-user-select:none;transition:transform .14s ease-out,background-color .18s,color .18s,opacity .18s,filter .18s}
@@ -46,7 +55,7 @@ button:active:not(:disabled),.btn:active{transform:scale(.95)}
 @media(hover:hover){button:hover:not(:disabled),.btn:hover{filter:brightness(1.14)}}
 .main{background:var(--lime);color:#12240a;font-weight:500}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button[aria-pressed=true]{background:#e9f5ec;color:#0b2c1b}
+.chips button[aria-pressed=true]{background:var(--clair);color:var(--encre)}
 .soft{color:var(--soft);font-size:15px}
 :focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 [hidden]{display:none!important}
@@ -54,24 +63,25 @@ button:active:not(:disabled),.btn:active{transform:scale(.95)}
 </style>
 </head>
 <body>
-<div id="lum" aria-hidden="true"><div id="lub"><i class="on"></i><i></i></div></div>
+<div id="lum" aria-hidden="true"><div id="lub"><i class="on"></i><i></i></div></div><div id="grain" aria-hidden="true"></div>
 <main>
 
 <style>
-#hum{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*max(16px,4vw));padding:4px max(16px,4vw);scrollbar-width:none}
-#hum button{flex:none}#hum button[aria-pressed=false]{background:#0a3320b3}
+.rang{display:flex;align-items:center;gap:4px;margin-right:calc(-1*max(16px,4vw))}#hum{flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;padding:4px max(16px,4vw) 4px 4px;scrollbar-width:none}
+#vin{flex:none;display:flex;align-items:center;gap:7px;padding-inline:13px 15px;background:var(--sombre);border:1px solid #f2b45c99;color:#ffd699}#vin svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7}#vin[aria-pressed=true]{background:#f2b45c;border-color:#f2b45c;color:#2b1700}
+#hum button{flex:none}#hum button[aria-pressed=false]{background:var(--puce)}
 #ecran{padding:10px;display:grid;gap:4px}
 #scene{border-radius:16px;overflow:hidden}
 #scene svg{display:block;width:100%;height:auto}
 #scene a{display:block;position:relative;height:100%;color:#fff;text-decoration:none}
-#scene i{position:absolute;inset:0;margin:auto;width:68px;height:68px;border-radius:50%;background:#04170dd9;border:2px solid #fff}
+#scene i{position:absolute;inset:0;margin:auto;width:68px;height:68px;border-radius:50%;background:var(--voile);border:2px solid #fff}
 #scene i::after{content:"";position:absolute;inset:0;margin:auto;width:22px;height:26px;left:5px;background:var(--lime);clip-path:polygon(0 0,100% 50%,0 100%)}
-#scene span{position:absolute;left:10px;bottom:10px;padding:5px 14px;border-radius:99px;background:#04170dd9;font-size:15px}
+#scene span{position:absolute;left:10px;bottom:10px;padding:5px 14px;border-radius:99px;background:var(--voile);font-size:15px}
 #scene{position:relative}#scene>button{display:block;position:relative;width:100%;height:100%;padding:0;border-radius:0;overflow:hidden}
 #scene iframe{display:block;width:100%;aspect-ratio:16/9;height:auto;border:0;background:#000}
 .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}.ph.ok{opacity:1}
 /* Le dessin ne sert que si la photo manque : pendant le chargement, un fond uni. */
-:is(#scene>*,.aff,.mini):has(>.ph){background:#133b27}:is(#scene>*,.aff,.mini):has(>.ph)>svg{visibility:hidden}#scene .ph{object-position:50% 25%}
+:is(#scene>*,.aff,.mini):has(>.ph){background:var(--vide)}:is(#scene>*,.aff,.mini):has(>.ph)>svg{visibility:hidden}#scene .ph{object-position:50% 25%}
 #scene svg,#scene>button{aspect-ratio:16/9}
 #scene button:focus-visible,#scene a:focus-visible{outline-offset:-5px;border-radius:16px}
 #fiche{padding:10px 8px 6px;display:flex;flex-direction:column;gap:10px;min-height:236px}
@@ -82,10 +92,10 @@ button:active:not(:disabled),.btn:active{transform:scale(.95)}
 .ou{font-size:15px;color:var(--lime)}
 #fiche .l{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
 .tete{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-#ouvre{position:relative;flex:none;background:#062216;border:1px solid #ffffff4d;margin-top:4px}#ouvre b{position:absolute;top:-8px;right:-4px;background:var(--lime);color:#12240a;border-radius:99px;min-width:24px;font-weight:500;line-height:24px;font-size:15px}
+#ouvre{position:relative;flex:none;background:var(--sombre);border:1px solid #ffffff4d;margin-top:4px}#ouvre b{position:absolute;top:-8px;right:-4px;background:var(--lime);color:#12240a;border-radius:99px;min-width:24px;font-weight:500;line-height:24px;font-size:15px}
 #ouvre svg,#retour svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #ecran{touch-action:pan-y}#ecran.va{transition:transform .17s ease-out,opacity .17s}
-#aide{display:none}@media(pointer:coarse){#aide{display:block;position:absolute;z-index:1;top:18px;left:0;right:0;margin:auto;width:max-content;padding:4px 14px;border-radius:99px;background:#04170dd9;font-size:15px;pointer-events:none}}
+#aide{display:none}@media(pointer:coarse){#aide{display:block;position:absolute;z-index:1;top:18px;left:0;right:0;margin:auto;width:max-content;padding:4px 14px;border-radius:99px;background:var(--voile);font-size:15px;pointer-events:none}}
 @media(max-width:679px){#v-film{gap:10px}h1{font-size:28px}#fiche{min-height:0;padding-bottom:4px}main{padding-top:16px}}
 /* Hauteur stable : les boutons ne montent et ne descendent plus d'un film à l'autre. */
 @media(max-width:679px){
@@ -96,19 +106,19 @@ button:active:not(:disabled),.btn:active{transform:scale(.95)}
  .fig b{font-size:28px}.fig span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 @media(max-width:679px) and (min-height:700px){#fiche{min-height:272px}}
-dialog{border:1px solid var(--line);border-radius:28px;padding:0;margin:auto;width:min(620px,calc(100% - 32px));max-height:86vh;background:#0b2e1c;color:#fff;overflow:auto;overscroll-behavior:contain}
+dialog{border:1px solid var(--line);border-radius:28px;padding:0;margin:auto;width:min(620px,calc(100% - 32px));max-height:86vh;background:var(--fond);color:#fff;overflow:auto;overscroll-behavior:contain}
 dialog::backdrop{background:#020d07b8;animation:voile .22s}
 dialog[open]{animation:pose .24s cubic-bezier(.2,.8,.2,1)}dialog.sort{animation:enleve .16s ease-in forwards}dialog.sort::backdrop{animation:devoile .16s forwards}
 @keyframes voile{from{opacity:0}}@keyframes devoile{to{opacity:0}}@keyframes pose{from{opacity:0;transform:translateY(18px)}}@keyframes enleve{to{opacity:0;transform:translateY(18px)}}
 @keyframes tiroir{from{transform:translateY(100%)}}@keyframes range{to{transform:translateY(100%)}}
 @media(pointer:coarse){html:has(dialog[open]){overflow:hidden}}
 .fil{padding:18px 18px 0}.fil .top{margin:0}
-#bas{position:sticky;bottom:0;background:#0b2e1c;padding:12px 0 16px;margin-top:8px}#voir{width:100%;min-height:54px;font-size:18px}
+#bas{position:sticky;bottom:0;background:var(--fond);padding:12px 0 16px;margin-top:8px}#voir{width:100%;min-height:54px;font-size:18px}
 @media(max-width:679px){dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:28px 28px 0 0}dialog[open]{animation-name:tiroir}dialog.sort{animation-name:range}}
 .act{display:grid;grid-template-columns:54px 1.5fr 1fr 1fr;gap:8px}#retour{padding:0}
 .act button{min-height:54px;padding-inline:8px;white-space:nowrap}
-#plus{background:var(--blue)}#plus[aria-pressed=true]{background:#e9f5ec;color:#0b2c1b}
-#ecran{position:relative}#info{position:fixed;z-index:3;left:0;right:0;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 72px);margin:auto;width:max-content;max-width:calc(100% - 32px);display:flex;align-items:center;gap:4px;font-size:15px;line-height:1.3;background:#062216;border:1px solid #ffffff3d;border-radius:99px;padding:0 18px;min-height:44px;box-shadow:0 6px 20px #0007;animation:monte .2s ease-out}#info:has(#msg:empty){display:none}#info:has(#undo:not([hidden])){padding-right:4px}@keyframes monte{from{opacity:0;transform:translateY(10px)}}
+#plus{background:var(--blue)}#plus[aria-pressed=true]{background:var(--clair);color:var(--encre)}
+#ecran{position:relative}#info{position:fixed;z-index:3;left:0;right:0;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 72px);margin:auto;width:max-content;max-width:calc(100% - 32px);display:flex;align-items:center;gap:4px;font-size:15px;line-height:1.3;background:var(--sombre);border:1px solid #ffffff3d;border-radius:99px;padding:0 18px;min-height:44px;box-shadow:0 6px 20px #0007;animation:monte .2s ease-out}#info:has(#msg:empty){display:none}#info:has(#undo:not([hidden])){padding-right:4px}@keyframes monte{from{opacity:0;transform:translateY(10px)}}
 #info button{background:none;text-decoration:underline;padding:8px}
 .fil h3{font-size:15px;color:var(--soft);margin:14px 0 8px}
 @media(min-width:680px){
@@ -118,7 +128,7 @@ dialog[open]{animation:pose .24s cubic-bezier(.2,.8,.2,1)}dialog.sort{animation:
 <section class="view" id="v-film">
  <div class="tete"><h1>On regarde quoi ce soir ?</h1>
   <button id="ouvre" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></svg>Filtres<b id="nf" hidden></b></button></div>
- <div id="hum" class="chips" role="group" aria-label="Ton humeur"></div>
+ <div class="rang"><button id="vin" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 5v14M16 5v14M4 9.500h4M4 14.500h4M16 9.500h4M16 14.500h4"/></svg>Vintage</button><div id="hum" class="chips" role="group" aria-label="Ton humeur"></div></div>
  <div id="ecran" class="card" aria-live="polite"><p id="aide" hidden>Glisse pour changer de film</p><div id="scene"></div><div id="fiche"></div><div id="verre" aria-hidden="true"><i></i></div></div>
  <div class="act">
   <button id="retour" aria-label="Film précédent" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6l-6 6 6 6"/></svg></button>
@@ -191,7 +201,7 @@ summary::-webkit-details-marker{display:none}summary span{color:var(--lime)}
 <dialog id="filtres" aria-labelledby="ft"><div class="fil">
  <div class="top"><h2 id="ft">Filtres</h2><button id="efface">Tout effacer</button></div>
   <div><h3>Genre</h3><div id="gen" class="chips" role="group" aria-label="Genre"></div></div>
-  <div><h3>Sortie</h3><div id="sor" class="chips" role="group" aria-label="Sortie"></div></div>
+  <div id="sorb"><h3>Sortie</h3><div id="sor" class="chips" role="group" aria-label="Sortie"></div></div>
   <div><h3>Temps devant toi</h3><div id="dur" class="chips" role="group" aria-label="Durée"></div></div>
   <div id="pfb" hidden><h3>Tes plateformes</h3><div id="pf" class="chips" role="group" aria-label="Tes plateformes"></div>
    <p class="soft" id="pfn" style="margin-top:10px"></p></div>
@@ -199,13 +209,13 @@ summary::-webkit-details-marker{display:none}summary span{color:var(--lime)}
 </div></dialog>
 
 <style>
-nav{position:fixed;inset:auto 0 max(10px,env(safe-area-inset-bottom)) 0;margin:auto;width:max-content;max-width:calc(100% - 24px);display:flex;gap:6px;padding:6px;border-radius:99px;background:#164a30;border:1px solid #ffffff2e;box-shadow:0 8px 28px #0008}
+nav{position:fixed;inset:auto 0 max(10px,env(safe-area-inset-bottom)) 0;margin:auto;width:max-content;max-width:calc(100% - 24px);display:flex;gap:6px;padding:6px;border-radius:99px;background:var(--nav);border:1px solid #ffffff2e;box-shadow:0 8px 28px #0008}
 nav{--l:132px;--p:50px;--i:0}
-nav::before{content:"";position:absolute;left:6px;top:6px;height:50px;width:var(--l);border-radius:99px;background:#e9f5ec;transform:translateX(calc(var(--i)*(var(--p) + 6px)));transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+nav::before{content:"";position:absolute;left:6px;top:6px;height:50px;width:var(--l);border-radius:99px;background:var(--clair);transform:translateX(calc(var(--i)*(var(--p) + 6px)));transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 nav button{position:relative;height:50px;width:var(--p);padding:0;gap:0;overflow:hidden;transition:width .28s cubic-bezier(.2,.8,.2,1),color .2s,background-color .2s,transform .14s}
 nav svg{width:23px;height:23px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 nav button span{max-width:0;opacity:0;white-space:nowrap;transition:max-width .28s cubic-bezier(.2,.8,.2,1),opacity .2s,margin .28s}
-nav button[aria-current=page]{width:var(--l);background:none;color:#0b2c1b}
+nav button[aria-current=page]{width:var(--l);background:none;color:var(--encre)}
 nav button[aria-current=page] span{max-width:90px;opacity:1;margin-left:8px}
 @media(min-width:680px){nav{--p:132px}nav button span{max-width:90px;opacity:1;margin-left:8px}}
 </style>
@@ -223,7 +233,9 @@ const HUM={rire:'Rire',emu:'Être ému',refl:'Réfléchir',evad:"M'évader",adre
 const GEN={sf:'Science-fiction',dr:'Drame',th:'Thriller',ac:'Action',co:'Comédie',an:'Animation',ho:'Horreur',av:'Aventure'};
 // Récents : les quatre dernières années, l'année en cours comprise.
 const DEPUIS=new Date().getFullYear()-3,recent=f=>f.y>=DEPUIS;
-const SOR={r:'Depuis '+DEPUIS};
+// Vintage : les films du 20e siècle, proposés seulement quand le bouton Vintage est allumé.
+const vintage=f=>f.y<2000,SOR={r:'Depuis '+DEPUIS};
+const epoque=f=>S.vin?vintage(f):S.sor==='r'?recent(f):!vintage(f);
 const DUR={105:'Moins de 1 h 45',130:'Moins de 2 h 10',150:'Moins de 2 h 30'};
 
 // Le catalogue est dans films.json : t titre, y année, d minutes, r réalisation, g genres, h humeurs, p résumé, i dessin.
@@ -430,7 +442,10 @@ function eclaire(c,force=1){ // c : deux ou trois teintes [angle, saturation], o
  document.querySelector('meta[name=theme-color]').content=c?`hsl(${c[0][0].toFixed()}, ${(c[0][1]*60).toFixed()}%, 15%)`:'#0d3f27';
 }
 function ambiance(){
- const n=++tlum,f=S.vue==='film'&&S.cur;
+ const n=++tlum,f=S.vue==='film'&&S.cur,vieux=S.vin&&S.vue==='film';
+ document.documentElement.classList.toggle('vintage',vieux);
+ // Mode vintage : une lampe de projecteur ambrée, et la couleur du film plus bas, adoucie.
+ if(vieux)return(f?teinte(f):Promise.resolve()).then(c=>{if(n===tlum)eclaire([[46,.7],c?[c[0][0],c[0][1]*.6]:[28,.5],[22,.6]],.85)});
  if(f)return teinte(f).then(c=>{if(n===tlum)eclaire(c)});
  // Ma liste : la couleur de ton genre dominant, puis celle du deuxième. Le catalogue reste calme.
  const [a,b]=S.vue==='liste'?mesGenres():[];
@@ -446,7 +461,7 @@ function eclat(b,c){
 }
 
 const nombre=n=>n.toLocaleString('fr-FR');
-const S={y:{},prep:null,vue:'film',cg:'',cp:false,hum:'',gen:'',sor:'',cr:false,dur:'',cur:null,recents:[],hist:[],pos:-1};
+const S={y:{},prep:null,vue:'film',cg:'',cp:false,hum:'',gen:'',sor:'',vin:false,cr:'',dur:'',cur:null,recents:[],hist:[],pos:-1};
 let vus={},last=null;
 try{vus=JSON.parse(localStorage.getItem('films-listes')||'{}')}catch(e){}
 const L=()=>vus;
@@ -458,7 +473,7 @@ function mark(f,s,at){ // s : 'voir', 'vu' ou null
  keep();lists();
 }
 
-function pool(){const l=L();return F.filter(f=>(!S.hum||f.h.includes(S.hum))&&(!S.gen||f.g.includes(S.gen))&&(!S.dur||f.d<+S.dur)&&(!S.sor||recent(f))&&dispo(f)&&l[f.k]?.s!=='vu')}
+function pool(){const l=L();return F.filter(f=>(!S.hum||f.h.includes(S.hum))&&(!S.gen||f.g.includes(S.gen))&&(!S.dur||f.d<+S.dur)&&epoque(f)&&dispo(f)&&l[f.k]?.s!=='vu')}
 function next(){
  const p=pool();if(!p.length){S.cur=null;return show()}
  const d=S.prep;S.prep=null;va(d&&d!==S.cur&&p.includes(d)?d:tire(p));
@@ -483,7 +498,7 @@ function va(f){S.hist=S.hist.slice(Math.max(0,S.pos-99),S.pos+1);S.hist.push(f);
 function avance(){if(S.cur&&S.pos<S.hist.length-1){S.cur=S.hist[++S.pos];show()}else next()}
 const peutReculer=()=>S.cur?S.pos>0:S.pos>=0;
 function recule(){if(!peutReculer())return;if(S.cur)S.pos--;S.cur=S.hist[S.pos];show()}
-const actifs_=()=>(S.gen?1:0)+(S.dur?1:0)+(S.sor?1:0)+MES.length;
+const actifs_=()=>(S.gen?1:0)+(S.dur?1:0)+(S.sor&&!S.vin?1:0)+MES.length;
 // Message court en bas : il s'efface seul, plus tard s'il propose d'annuler.
 let tsay;
 function say(t,u){
@@ -524,7 +539,7 @@ function show(){
  const f=S.cur;
  $('plus').disabled=$('vu').disabled=!f;
  if(!f){$('scene').innerHTML=art({i:'popcorn',t:'x'});$('fiche').innerHTML='<p class="t">Plus rien à proposer</p><p>Aucun film du catalogue ne correspond à ces choix, ou tu les as tous vus.</p><div class="l"><button id="raz" class="main">Effacer les filtres</button></div>';
-  $('raz').onclick=()=>{S.hum=S.gen=S.dur=S.sor='';MES=[];retiens();plateformes();chips();next()};return sync()}
+  $('raz').onclick=()=>{S.hum=S.gen=S.dur=S.sor='';S.vin=false;MES=[];retiens();plateformes();chips();next()};return sync()}
  const q=encodeURIComponent(f.t),qy=encodeURIComponent(f.t+' '+(f.y||'')+' bande annonce VF');
  scene(f,qy);
  $('fiche').className='';
@@ -559,10 +574,10 @@ function lists(){
 let nb=24;
 function cat(suite){
  const q=norm($('q').value.trim()),l=L();
- if(!suite)$('cgen').innerHTML=(MES.length&&PF.length?`<button data-p="1" aria-pressed="${S.cp}">Mes plateformes <small>${F.filter(dispo).length}</small></button>`:'')+`<button data-r="1" aria-pressed="${S.cr}">Récents <small>${nombre(F.filter(recent).length)}</small></button>`+[['','Tous',F.length],...Object.entries(GEN).map(([g,n])=>[g,n,F.filter(f=>f.g.includes(g)).length])].map(([g,n,c])=>`<button data-g="${g}" aria-pressed="${g===S.cg}">${n} <small>${nombre(c)}</small></button>`).join('');
+ if(!suite)$('cgen').innerHTML=(MES.length&&PF.length?`<button data-p="1" aria-pressed="${S.cp}">Mes plateformes <small>${F.filter(dispo).length}</small></button>`:'')+`<button data-r="r" aria-pressed="${S.cr==='r'}">Récents <small>${nombre(F.filter(recent).length)}</small></button><button data-r="v" aria-pressed="${S.cr==='v'}">Vintage <small>${nombre(F.filter(vintage).length)}</small></button>`+[['','Tous',F.length],...Object.entries(GEN).map(([g,n])=>[g,n,F.filter(f=>f.g.includes(g)).length])].map(([g,n,c])=>`<button data-g="${g}" aria-pressed="${g===S.cg}">${n} <small>${nombre(c)}</small></button>`).join('');
  catARefaire=false;
  if(!ordre){const c=new Intl.Collator('fr',{numeric:true});ordre=[...F].sort((a,b)=>c.compare(a.t,b.t));for(const f of ordre)f.x=norm([f.t,f.r,f.y,...f.g.map(g=>GEN[g])].join(' '))}
- const o=ordre.filter(f=>(!S.cp||dispo(f))&&(!S.cr||recent(f))&&(!S.cg||f.g.includes(S.cg))&&(!q||f.x.includes(q)));
+ const o=ordre.filter(f=>(!S.cp||dispo(f))&&(!S.cr||(S.cr==='v'?vintage:recent)(f))&&(!S.cg||f.g.includes(S.cg))&&(!q||f.x.includes(q)));
  const carte=f=>`<div class="film"><button class="aff" data-a="go" data-k="${f.k}" aria-label="Ouvrir ${esc(f.t)}">${art(f)}</button><p>${esc(f.t)}</p><small>${f.y}, ${hm(f.d)}</small><button class="tog" data-k="${f.k}" aria-pressed="${l[f.k]?.s==='vu'}" aria-label="${esc(f.t)}, déjà vu">Déjà vu</button></div>`;
  if(suite){const n=$('cat').children.length;$('cat').insertAdjacentHTML('beforeend',o.slice(n,nb).map(carte).join(''));cascade([...$('cat').children].slice(n))}
  else $('cat').innerHTML=o.slice(0,nb).map(carte).join('')||'<p class="soft">Aucun film trouvé.</p>';
@@ -600,7 +615,8 @@ history.scrollRestoration='manual';
 addEventListener('popstate',()=>{clearTimeout(retourne);retourne=0;if($('filtres').open)$('filtres').close();const v=etat().vue;vue(v,S.y[v]||0)});
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)aller(b.dataset.v)};
 function chips(){
- for(const [id,o,tout] of [['hum',HUM,"Peu importe"],['gen',GEN,'Tous'],['sor',SOR,'Peu importe'],['dur',DUR,'Peu importe']]){
+ $('vin').setAttribute('aria-pressed',S.vin);$('sorb').hidden=S.vin;
+ for(const [id,o,tout] of [['hum',HUM,"Peu importe"],['gen',GEN,'Tous'],['sor',SOR,'Depuis 2000'],['dur',DUR,'Peu importe']]){
   const e=$(id);
   if(!e.children.length)e.innerHTML=[['',tout],...Object.entries(o)].map(([k,v])=>`<button data-v="${k}">${v}</button>`).join('');
   for(const b of e.children)b.setAttribute('aria-pressed',b.dataset.v===S[id]);
@@ -624,6 +640,7 @@ const ferme=()=>{const d=$('filtres');if(calme.matches)return d.close();if(d.cla
 $('filtres').addEventListener('close',()=>$('filtres').classList.remove('sort'));
 $('voir').onclick=ferme;
 $('filtres').onclick=e=>{if(e.target===$('filtres'))ferme()};
+$('vin').onclick=()=>{S.vin=!S.vin;if(S.vin)eclat($('vin'),'#ffd27acc');filtre();entre(0);if(S.vin)say('Mode vintage : films d\'avant 2000')};
 $('efface').onclick=()=>{S.gen=S.dur=S.sor='';MES=[];S.cp=false;retiens();plateformes();filtre()};
 function filtre(){S.recents=[];S.prep=null;S.hist.length=S.pos+1;say('');chips();cat();if(S.cur&&pool().includes(S.cur))sync();else next()}
 // Glisser la fiche : vers la gauche, film suivant ; vers la droite, film précédent.
@@ -700,7 +717,7 @@ const act=e=>{const b=e.target.closest('button');if(!b)return;
  setTimeout(()=>{mark(f,vu?'vu':null);say(vu?'Marqué comme vu':'Retiré',()=>mark(f,av,at))},a?180:0)};
 $('lvoir').onclick=$('lvu').onclick=act;
 $('cat').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=BY[b.dataset.k];if(b.dataset.a==='go')return open_(f);mark(f,L()[f.k]?.s==='vu'?null:'vu')};
-$('q').oninput=()=>{nb=24;cat()};$('cgen').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p)S.cp=!S.cp;else if(b.dataset.r)S.cr=!S.cr;else S.cg=b.dataset.g;nb=24;const x=$('cgen').scrollLeft;cat();$('cgen').scrollLeft=x;const c=b.dataset.p?$('cgen').firstChild:b.dataset.r?$('cgen').querySelector('[data-r]'):$('cgen').querySelector('[data-g="'+S.cg+'"]');c.focus({preventScroll:true});c.scrollIntoView({inline:'center',block:'nearest',behavior:calme.matches?'auto':'smooth'});anime($('cat'),[{opacity:0},{opacity:1}],200)};$('suite').onclick=()=>{nb+=24;cat(true)};
+$('q').oninput=()=>{nb=24;cat()};$('cgen').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p)S.cp=!S.cp;else if(b.dataset.r)S.cr=S.cr===b.dataset.r?'':b.dataset.r;else S.cg=b.dataset.g;nb=24;const x=$('cgen').scrollLeft;cat();$('cgen').scrollLeft=x;const c=b.dataset.p?$('cgen').firstChild:b.dataset.r?$('cgen').querySelector('[data-r="'+b.dataset.r+'"]'):$('cgen').querySelector('[data-g="'+S.cg+'"]');c.focus({preventScroll:true});c.scrollIntoView({inline:'center',block:'nearest',behavior:calme.matches?'auto':'smooth'});anime($('cat'),[{opacity:0},{opacity:1}],200)};$('suite').onclick=()=>{nb+=24;cat(true)};
 async function start(){
  S.vue=etat().vue;vue(S.vue);chips();
  for(const x of ['plus','vu','autre'])$(x).disabled=true;

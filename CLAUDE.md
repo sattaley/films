@@ -52,6 +52,7 @@ Un film dans `films.json` :
 
 - `charge()` et `suite()` : chargement des films
 - `pool()`, `tire()`, `next()` : filtres et choix du film proposé
+- `epoque()`, `vintage()`, `recent()` : tri par année de sortie
 - `avance()`, `recule()` : film suivant et précédent
 - `show()` : affichage du film
 - `mark()` : ajout à « Ma liste » (à voir ou déjà vu)
@@ -70,6 +71,7 @@ Les listes de chaque personne restent dans son navigateur (`localStorage`). Ne p
 - Dans « Ma liste », on voit 4 films puis « Voir tout ».
 - La barre du bas reste visible pendant le swipe (`overflow-x: clip` sur `html` et `main`).
 - Chaque genre a une couleur fixe. « Ma liste » prend la lumière du genre dominant, le catalogue garde la lumière citron.
+- Le bouton « Vintage » propose seulement les films d'avant 2000 et change l'ambiance de l'écran Film (couleurs dans `:root.vintage`). Éteint, aucun film d'avant 2000 n'est proposé. « Ma liste » et le catalogue gardent leurs couleurs.
 - Les boutons ne bougent pas d'un film à l'autre.
 - Respecter le réglage « réduire les animations » du téléphone.
 

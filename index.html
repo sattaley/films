@@ -20,6 +20,19 @@
 /* Grain de pellicule et bords assombris, posés derrière les boutons. */
 #grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .6s;background:radial-gradient(120% 90% at 50% 42%,#0000 55%,#0b0a0099),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .9 0 0 0 0 .7 0 0 0 .6 -.25'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E")}
 .vintage #grain{opacity:1}
+/* Ouverture en cercle du mode vintage : rien d'autre ne bouge pendant ce temps. */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+.net,.net *{transition:none!important}
+/* Lueur discrète au bord du cercle : elle grandit avec lui. Le .34 règle sa force. */
+.halo{position:fixed;width:400px;height:400px;margin:-200px 0 0 -200px;border-radius:50%;pointer-events:none;view-transition-name:halo;background:radial-gradient(closest-side,#0000 66%,rgb(var(--l)/.1) 74%,rgb(var(--l)/.34) 80%,rgb(var(--l)/.1) 84%,#0000 91%)}
+::view-transition-new(halo){animation:none}::view-transition-group(halo){z-index:2}
+/* Amorce : le compte à rebours des vieilles bobines, posé sur l'image du film. */
+@property --tour{syntax:'<angle>';inherits:false;initial-value:0deg}
+#amorce{position:absolute;inset:0;z-index:2;display:grid;place-items:center;overflow:hidden;border-radius:inherit;pointer-events:none;color:#2a2210;background:conic-gradient(#3a2f1566 var(--tour),#0000 0),radial-gradient(#e9d9ac,#bfa96f 75%,#94804d);animation:tour .4s .2s linear infinite,tremble .4s steps(4) infinite}
+#amorce::before{content:"";position:absolute;inset:0;background:linear-gradient(#2a2210,#2a2210) 50% 50%/100% 2px no-repeat,linear-gradient(#2a2210,#2a2210) 50% 50%/2px 100% no-repeat,radial-gradient(circle,#0000 61px,#2a2210 62px 64px,#0000 65px 72px,#2a2210 73px 75px,#0000 76px)}
+#amorce::after{content:"";position:absolute;inset:0;background:linear-gradient(#2a221099,#2a221099) 18% 0/1px 100% no-repeat,linear-gradient(#fff9,#fff9) 71% 0/1px 100% no-repeat,linear-gradient(#2a221066,#2a221066) 86% 0/2px 100% no-repeat;animation:rayures .4s steps(3) infinite}
+#amorce b{position:relative;font-size:92px;font-weight:500;line-height:1}
+@keyframes tour{to{--tour:360deg}}@keyframes tremble{25%{transform:translateY(-3px)}50%{transform:translate(1px,2px)}75%{transform:translateY(-1px)}}@keyframes rayures{to{transform:translateX(-9%)}}
 #scene :is(.ph,svg){transition:opacity .25s,filter .6s}.vintage #scene :is(.ph,svg){filter:sepia(.42) saturate(.9) contrast(1.04)}
 *{box-sizing:border-box;min-width:0}
 html{overflow-anchor:none;overflow-x:clip}
@@ -640,7 +653,44 @@ const ferme=()=>{const d=$('filtres');if(calme.matches)return d.close();if(d.cla
 $('filtres').addEventListener('close',()=>$('filtres').classList.remove('sort'));
 $('voir').onclick=ferme;
 $('filtres').onclick=e=>{if(e.target===$('filtres'))ferme()};
-$('vin').onclick=()=>{S.vin=!S.vin;if(S.vin)eclat($('vin'),'#ffd27acc');filtre();entre(0);if(S.vin)say('Mode vintage : films d\'avant 2000')};
+// Mode vintage : la nouvelle ambiance s'ouvre en cercle depuis le bouton, puis le projecteur démarre.
+// DUREE : ouverture du cercle. IMAGE : durée de chaque chiffre du compte à rebours. En millièmes de seconde.
+const DUREE=900,IMAGE=400;let bascule=false;
+const pause=ms=>new Promise(ok=>setTimeout(ok,ms));
+// Le compte à rebours 3, 2, 1 (le 3 dure un peu plus, le temps que le cercle arrive), puis l'image du film apparaît, d'abord trop claire, comme une lampe qui chauffe.
+async function amorce(){
+ const e=document.createElement('div'),b=document.createElement('b');e.id='amorce';e.setAttribute('aria-hidden','true');e.append(b);b.textContent=3;$('scene').append(e);
+ for(const n of [3,2,1]){b.textContent=n;await pause(n===3?IMAGE+200:IMAGE);if(!e.isConnected)return}
+ e.remove();anime($('scene').querySelector('.ph.ok,svg'),[{filter:'sepia(1) brightness(2.1) contrast(.8)',transform:'translateY(-10px) scale(1.04)'},{filter:'sepia(.8) brightness(.85) contrast(1.15)',transform:'translateY(4px) scale(1.04)',offset:.3},{filter:'sepia(.42) saturate(.9) contrast(1.04)',transform:'none'}],620);
+}
+// Retour aux couleurs : l'image passe du sépia à des couleurs vives, puis normales.
+const couleurs=()=>anime($('scene').querySelector('.ph.ok,svg'),[{filter:'sepia(1) saturate(.4)'},{filter:'sepia(0) saturate(1.7) brightness(1.1)',offset:.6},{filter:'none'}],1100);
+// Le texte et les boutons arrivent l'un après l'autre.
+const arrive=retard=>[...$('fiche').children,...document.querySelector('.act').children].forEach((e,i)=>anime(e,[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],380,{delay:retard+i*55,fill:'backwards'}));
+$('vin').onclick=async()=>{
+ if(bascule)return;
+ const on=S.vin=!S.vin,racine=document.documentElement,annonce=()=>{if(on&&S.vin&&S.vue==='film')say('Mode vintage : films d\'avant 2000')};
+ if(calme.matches){filtre();return annonce()}
+ if(!document.startViewTransition){filtre();entre(0);on?amorce():couleurs();return annonce()}
+ bascule=true;$('vin').setAttribute('aria-pressed',on);rebond($('vin'));
+ let halo;
+ try{
+  // Le film et son image sont prêts avant de commencer (on attend une demi-seconde au plus).
+  S.recents=[];const p=pool(),f=p.length?tire(p):null,i=f&&T[f.k],x=i?.b||i?.p;
+  if(/^\/[\w.-]+$/.test(x||'')){const im=new Image();im.src='https://image.tmdb.org/t/p/w780'+x;await Promise.race([im.decode().catch(()=>{}),pause(500)])}
+  const q=$('vin').getBoundingClientRect(),cx=q.left+q.width/2,cy=q.top+q.height/2,grand=Math.hypot(Math.max(cx,innerWidth-cx),Math.max(cy,innerHeight-cy))*1.08;
+  halo=document.createElement('div');halo.className='halo';halo.style.cssText=`left:${cx}px;top:${cy}px;--l:${on?'255 184 74':'190 225 60'}`;
+  racine.classList.add('net');
+  const t=document.startViewTransition(()=>{S.hist.length=S.pos+1;say('');chips();cat();S.prep=f;next();document.body.append(halo);if(f)on?amorce():couleurs();arrive(on?330:260)});
+  await t.ready;racine.classList.remove('net');
+  const o={duration:DUREE,easing:'cubic-bezier(.5,0,.25,1)',fill:'both'};
+  racine.animate({clipPath:[`circle(0 at ${cx}px ${cy}px)`,`circle(${grand}px at ${cx}px ${cy}px)`]},{...o,pseudoElement:'::view-transition-new(root)'});
+  // Le milieu de la lueur est à 160 px de son centre : il suit exactement le bord du cercle.
+  racine.animate({transform:['scale(0)',`scale(${grand/160})`]},{...o,pseudoElement:'::view-transition-new(halo)'});
+  await t.finished;
+ }catch(e){if(S.cur&&!pool().includes(S.cur))filtre()}
+ halo?.remove();racine.classList.remove('net');bascule=false;annonce();
+};
 $('efface').onclick=()=>{S.gen=S.dur=S.sor='';MES=[];S.cp=false;retiens();plateformes();filtre()};
 function filtre(){S.recents=[];S.prep=null;S.hist.length=S.pos+1;say('');chips();cat();if(S.cur&&pool().includes(S.cur))sync();else next()}
 // Glisser la fiche : vers la gauche, film suivant ; vers la droite, film précédent.

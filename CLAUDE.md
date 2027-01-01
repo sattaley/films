@@ -59,6 +59,7 @@ Un film dans `films.json` :
 - `lists()`, `cat()` : écrans « Ma liste » et catalogue
 - `aller()` : changement d'écran
 - `say()` : petit message en bas
+- `amorce()`, `couleurs()`, `arrive()` : transition du mode Vintage (réglages `DUREE` et `IMAGE`)
 - `COULEUR`, `mesGenres()`, `ambiance()`, `eclaire()` : lumières
 
 Les listes de chaque personne restent dans son navigateur (`localStorage`). Ne pas renommer `films-listes` ni changer la façon de fabriquer la clé d'un film (`key()`), sinon elles sont perdues.
@@ -71,7 +72,7 @@ Les listes de chaque personne restent dans son navigateur (`localStorage`). Ne p
 - Dans « Ma liste », on voit 4 films puis « Voir tout ».
 - La barre du bas reste visible pendant le swipe (`overflow-x: clip` sur `html` et `main`).
 - Chaque genre a une couleur fixe. « Ma liste » prend la lumière du genre dominant, le catalogue garde la lumière citron.
-- Le bouton « Vintage » propose seulement les films d'avant 2000 et change l'ambiance de l'écran Film (couleurs dans `:root.vintage`). Éteint, aucun film d'avant 2000 n'est proposé. « Ma liste » et le catalogue gardent leurs couleurs.
+- Le bouton « Vintage » propose seulement les films d'avant 2000 et change l'ambiance de l'écran Film (couleurs dans `:root.vintage`). Éteint, aucun film d'avant 2000 n'est proposé. « Ma liste » et le catalogue gardent leurs couleurs. La transition s'ouvre en cercle depuis le bouton, avec une lueur discrète, puis un compte à rebours 3, 2, 1 sur l'image.
 - Les boutons ne bougent pas d'un film à l'autre.
 - Respecter le réglage « réduire les animations » du téléphone.
 

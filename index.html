@@ -209,6 +209,32 @@ summary::-webkit-details-marker{display:none}summary span{color:var(--lime)}
   <p class="soft">Durées approximatives, elles varient un peu selon les versions.</p>
  </div>
 </section>
+
+<!-- Jeu : choisir un film à plusieurs. Le contenu est écrit par jeu(), plus bas. -->
+<style>
+#jeu{width:100%;max-width:620px;margin:0 auto;display:grid;gap:12px}
+#jeu h3{font-size:15px;color:var(--soft);margin:18px 0 8px}#jeu .card>h3:first-of-type{margin-top:14px}
+.pt{flex:none;width:14px;height:14px;border-radius:50%;background:var(--c)}
+.nom{display:grid;grid-template-columns:14px 1fr auto;gap:12px;align-items:center;margin-bottom:8px}.nom button{width:44px;padding:0}
+#jeu .croix svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.choix{display:flex;justify-content:space-between;align-items:center;gap:12px}.choix button{flex:none}
+.grand{width:100%;min-height:56px;font-size:18px}
+.tour{text-align:center;display:grid;justify-items:center;align-content:center;gap:14px;min-height:min(470px,62vh);padding:28px 20px}
+.tour b{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;font-size:48px;font-weight:400;background:var(--c);color:#0d1a10}
+.tour .t{font-size:34px;line-height:1.15;font-weight:300;overflow-wrap:anywhere}.tour .grand{margin-top:8px}
+.qui{display:flex;align-items:center;gap:10px;min-height:44px}.qui b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qui span{color:var(--soft);margin-left:auto;flex:none}.qui button{flex:none}
+.pas{display:flex;gap:4px}.pas i{flex:1;height:5px;border-radius:9px;background:#ffffff26}.pas i.on{background:var(--c)}
+.jf{padding:10px}.jim{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:var(--vide)}.jim>svg{display:block;width:100%;height:100%}.jim:has(>.ph)>svg{visibility:hidden}.jim .ph{object-position:50% 25%}
+.jtx{padding:12px 8px 6px;display:grid;align-content:start;gap:8px}.vote .jtx{min-height:216px}
+.jtx .t{font-size:25px;line-height:1.12;overflow-wrap:break-word;text-wrap:balance}.vote .jtx :is(.t,.res,.ou){display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;-webkit-line-clamp:2}.vote .jtx .res{-webkit-line-clamp:3}.vote .jtx .ou{-webkit-line-clamp:1}.jtx .res{font-size:15px;line-height:1.48}
+.votes{display:grid;grid-template-columns:1fr 64px 1fr;gap:8px}.votes button{min-height:58px;font-size:18px;padding-inline:8px}.votes [data-j=non]{background:#ffffff26}
+.coeur{background:#ff7c9c;color:#3a0716}.coeur svg{width:26px;height:26px;fill:currentColor}
+.ouis{display:flex;flex-wrap:wrap;gap:8px}.ouis span{display:inline-flex;align-items:center;gap:7px;padding:5px 13px;border-radius:99px;background:var(--in);font-size:15px;overflow-wrap:anywhere}.ouis svg{width:15px;height:15px;fill:#ff7c9c}
+#jeu .row{grid-template-columns:62px minmax(0,1fr) auto}#jeu .row>span{color:var(--soft);font-size:15px;white-space:nowrap}
+@media(max-width:345px){body nav{--l:114px;--p:48px}}
+@media(min-width:680px){.vote .jim{aspect-ratio:auto;height:min(330px,36vh)}.vote .jtx{min-height:190px}}
+</style>
+<section class="view" id="v-jeu" hidden><div id="jeu"></div></section>
 </main>
 
 <dialog id="filtres" aria-labelledby="ft"><div class="fil">
@@ -237,6 +263,7 @@ nav button[aria-current=page] span{max-width:90px;opacity:1;margin-left:8px}
  <button data-v="film" aria-label="Film"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8Z"/></svg><span>Film</span></button>
  <button data-v="liste" aria-label="Ma liste"><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4.500L6 20Z"/></svg><span>Ma liste</span></button>
  <button data-v="cat" aria-label="Catalogue"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg><span>Catalogue</span></button>
+ <button data-v="jeu" aria-label="Jeu, choisir à plusieurs"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 19.500c0-3.600 2.900-5.500 6.500-5.500s6.500 1.900 6.500 5.500M15.500 5.300a3.500 3.500 0 0 1 0 6.400M17.800 14.500c2.300.7 3.700 2.400 3.700 5"/></svg><span>Jeu</span></button>
 </nav>
 
 <script>
@@ -460,6 +487,8 @@ function ambiance(){
  // Mode vintage : une lampe de projecteur ambrée, et la couleur du film plus bas, adoucie.
  if(vieux)return(f?teinte(f):Promise.resolve()).then(c=>{if(n===tlum)eclaire([[46,.7],c?[c[0][0],c[0][1]*.6]:[28,.5],[22,.6]],.85)});
  if(f)return teinte(f).then(c=>{if(n===tlum)eclaire(c)});
+ // Jeu : la couleur de la personne qui joue, puis celle du film choisi.
+ if(S.vue==='jeu')return J.etape==='fin'&&J.top?teinte(J.top.f).then(c=>{if(n===tlum)eclaire(c)}):eclaire([TON[J.j],TON[J.etape==='prep'||J.etape==='pret'?1:J.j],TON[J.etape==='prep'||J.etape==='pret'?2:J.j]],.72);
  // Ma liste : la couleur de ton genre dominant, puis celle du deuxième. Le catalogue reste calme.
  const [a,b]=S.vue==='liste'?mesGenres():[];
  if(!a)return eclaire();
@@ -475,6 +504,10 @@ function eclat(b,c){
 
 const nombre=n=>n.toLocaleString('fr-FR');
 const S={y:{},prep:null,vue:'film',cg:'',cp:false,hum:'',gen:'',sor:'',vin:false,cr:'',dur:'',cur:null,recents:[],hist:[],pos:-1};
+// Jeu à plusieurs : une couleur par personne [angle, saturation], et l'état de la partie.
+const TON=[[47,.95],[188,.85],[322,.8],[24,.95],[146,.6],[268,.85]];
+const J={etape:'prep',noms:['',''],n:10,films:[],ordre:[],votes:[],rangs:[],top:null,j:0,i:0,deja:new Set(),occupe:false};
+try{const n=JSON.parse(localStorage.getItem('films-joueurs')||'[]');if(Array.isArray(n)&&n.length>1)J.noms=n.slice(0,6).map(x=>String(x).slice(0,14))}catch(e){}
 let vus={},last=null;
 try{vus=JSON.parse(localStorage.getItem('films-listes')||'{}')}catch(e){}
 const L=()=>vus;
@@ -565,6 +598,7 @@ function sync(){
  for(const b of document.querySelectorAll('#cat .tog'))b.setAttribute('aria-pressed',l[b.dataset.k]?.s==='vu');
  const nf=actifs_();$('nf').textContent=nf;$('nf').hidden=!nf;$('ouvre').setAttribute('aria-label',nf?'Filtres, '+nf+' actifs':'Filtres');$('efface').disabled=!nf;$('retour').disabled=!peutReculer();
  const n=pool().length;$('nb').textContent=n>1?'Voir les '+nombre(n)+' films':n?'Voir le seul film':'Aucun film';
+ if(J.etape==='prep'&&$('jnb'))reserve();
 }
 // Listes courtes : 4 films visibles, puis « Voir tout ».
 const CROIX='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
@@ -596,7 +630,7 @@ function cat(suite){
  else $('cat').innerHTML=o.slice(0,nb).map(carte).join('')||'<p class="soft">Aucun film trouvé.</p>';
  $('suite').hidden=o.length<=nb;affiches();
 }
-const PAGES=['film','liste','cat'];
+const PAGES=['film','liste','cat','jeu'];
 function vue(v,y=0){
  const avant=S.vue,change=v!==avant;
  if(change){S.y[avant]=scrollY;say('');if(avant==='liste'&&(ouvertes.lvoir||ouvertes.lvu)){ouvertes.lvoir=ouvertes.lvu=false;lists()}}
@@ -607,6 +641,7 @@ function vue(v,y=0){
  for(const b of n.querySelectorAll('button'))b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
  if(!change)return;
  if(v==='cat'&&catARefaire)cat();
+ if(v==='jeu'&&J.etape==='prep')jeu();
  ambiance();
  scrollTo(0,y);const sens=Math.sign(PAGES.indexOf(v)-PAGES.indexOf(avant));
  anime($('v-'+v),[{opacity:0,transform:`translateX(${sens*28}px)`},{opacity:1,transform:'none'}],220);
@@ -658,10 +693,10 @@ $('filtres').onclick=e=>{if(e.target===$('filtres'))ferme()};
 const DUREE=900,IMAGE=400;let bascule=false;
 const pause=ms=>new Promise(ok=>setTimeout(ok,ms));
 // Le compte à rebours 3, 2, 1 (le 3 dure un peu plus, le temps que le cercle arrive), puis l'image du film apparaît, d'abord trop claire, comme une lampe qui chauffe.
-async function amorce(){
- const e=document.createElement('div'),b=document.createElement('b');e.id='amorce';e.setAttribute('aria-hidden','true');e.append(b);b.textContent=3;$('scene').append(e);
- for(const n of [3,2,1]){b.textContent=n;await pause(n===3?IMAGE+200:IMAGE);if(!e.isConnected)return}
- e.remove();anime($('scene').querySelector('.ph.ok,svg'),[{filter:'sepia(1) brightness(2.1) contrast(.8)',transform:'translateY(-10px) scale(1.04)'},{filter:'sepia(.8) brightness(.85) contrast(1.15)',transform:'translateY(4px) scale(1.04)',offset:.3},{filter:'sepia(.42) saturate(.9) contrast(1.04)',transform:'none'}],620);
+async function amorce(zone=$('scene'),fin='sepia(.42) saturate(.9) contrast(1.04)'){
+ const e=document.createElement('div'),b=document.createElement('b');e.id='amorce';e.setAttribute('aria-hidden','true');e.append(b);b.textContent=3;zone.append(e);
+ for(const n of [3,2,1]){b.textContent=n;await pause(n===3?IMAGE+200:IMAGE);if(!e.isConnected)return false}
+ e.remove();anime(zone.querySelector('.ph.ok,svg'),[{filter:'sepia(1) brightness(2.1) contrast(.8)',transform:'translateY(-10px) scale(1.04)'},{filter:'sepia(.8) brightness(.85) contrast(1.15)',transform:'translateY(4px) scale(1.04)',offset:.3},{filter:fin,transform:'none'}],620);return true;
 }
 // Retour aux couleurs : l'image passe du sépia à des couleurs vives, puis normales.
 const couleurs=()=>anime($('scene').querySelector('.ph.ok,svg'),[{filter:'sepia(1) saturate(.4)'},{filter:'sepia(0) saturate(1.7) brightness(1.1)',offset:.6},{filter:'none'}],1100);
@@ -768,15 +803,113 @@ const act=e=>{const b=e.target.closest('button');if(!b)return;
 $('lvoir').onclick=$('lvu').onclick=act;
 $('cat').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=BY[b.dataset.k];if(b.dataset.a==='go')return open_(f);mark(f,L()[f.k]?.s==='vu'?null:'vu')};
 $('q').oninput=()=>{nb=24;cat()};$('cgen').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p)S.cp=!S.cp;else if(b.dataset.r)S.cr=S.cr===b.dataset.r?'':b.dataset.r;else S.cg=b.dataset.g;nb=24;const x=$('cgen').scrollLeft;cat();$('cgen').scrollLeft=x;const c=b.dataset.p?$('cgen').firstChild:b.dataset.r?$('cgen').querySelector('[data-r="'+b.dataset.r+'"]'):$('cgen').querySelector('[data-g="'+S.cg+'"]');c.focus({preventScroll:true});c.scrollIntoView({inline:'center',block:'nearest',behavior:calme.matches?'auto':'smooth'});anime($('cat'),[{opacity:0},{opacity:1}],200)};$('suite').onclick=()=>{nb+=24;cat(true)};
+
+// ---------------------------------------------------------------------------
+// Jeu : choisir un film à plusieurs, en se passant le téléphone.
+// Étapes : prep (qui joue ?), passe (à toi, Léa), vote, pret (tout le monde a voté), fin (le film choisi).
+// Règle : le film avec le plus de « oui » gagne. À égalité, celui avec le plus de coups de cœur, puis le hasard.
+const couleurJ=i=>`--c:hsl(${TON[i][0]} ${TON[i][1]*100}% 66%)`;
+const COEUR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500S3.500 15.400 3.500 9.300C3.500 6.400 5.700 4.500 8 4.500c1.700 0 3.200 1 4 2.500.8-1.500 2.300-2.500 4-2.500 2.300 0 4.500 1.900 4.500 4.800 0 6.100-8.500 11.200-8.500 11.200Z"/></svg>';
+const melange=l=>{l=[...l];for(let i=l.length-1;i>0;i--){const k=Math.random()*(i+1)|0;[l[i],l[k]]=[l[k],l[i]]}return l};
+const nomJ=i=>J.noms[i].trim()||'Joueur '+(i+1);
+const gardeNoms=()=>{try{localStorage.setItem('films-joueurs',JSON.stringify(J.noms))}catch(e){}};
+// Films de la partie : surtout des films choisis à la main, plus connus, et jamais ceux des parties d'avant.
+function tirage(){
+ const p=pool();let l=p.filter(f=>!J.deja.has(f.k));if(l.length<J.n){J.deja.clear();l=p}
+ const main=melange(l.filter(f=>!f.auto)),auto=melange(l.filter(f=>f.auto)),m=Math.max(Math.round(J.n*.6),J.n-auto.length);
+ const t=melange([...main.slice(0,m),...auto].slice(0,J.n));t.forEach(f=>J.deja.add(f.k));return t;
+}
+const imageJ=f=>art(f)+img(T[f.k]?.b||T[f.k]?.p,'w780');
+const chargeImg=f=>{const x=f&&(T[f.k]?.b||T[f.k]?.p);if(/^\/[\w.-]+$/.test(x||''))new Image().src='https://image.tmdb.org/t/p/w780'+x};
+const texteJ=f=>`<p class="t">${esc(f.t)}</p><div class="fig">${f.d?`<b>${hm(f.d)}</b>`:''}<span>${esc([f.y,f.r].filter(Boolean).join(', '))}<br>${esc((f.g||[]).map(g=>GEN[g]).filter(Boolean).join(', '))}</span></div><p class="res">${esc(f.p)}</p>${OU[f.k]?`<p class="ou">Inclus sur ${esc(ranges(OU[f.k]).join(', '))}</p>`:''}`;
+// Ce qui limite les films proposés, écrit en clair avant de commencer.
+function reserve(){
+ const n=pool().length,c=[HUM[S.hum],GEN[S.gen],DUR[S.dur],S.vin?'Vintage':SOR[S.sor],...MES].filter(Boolean);
+ $('jnb').textContent=(n>1?nombre(n)+' films possibles':n?'1 film possible':'Aucun film possible')+(c.length?' : '+c.join(', '):'');
+ $('jgo').disabled=n<3;$('jpeu').hidden=!F.length||n>=3;
+}
+// Classement : nombre de oui, puis coups de cœur, puis hasard (l'ordre de J.films est déjà mélangé).
+function classement(){
+ return melange(J.films).map(f=>{const v=J.votes.map(x=>x[f.k]||0);return{f,v,oui:v.filter(Boolean).length,coeur:v.filter(x=>x===2).length}})
+  .sort((a,b)=>b.oui-a.oui||b.coeur-a.coeur);
+}
+const ouisJ=x=>`<div class="ouis">${x.v.map((v,i)=>v?`<span style="${couleurJ(i)}"><i class="pt"></i>${esc(nomJ(i))}${v===2?COEUR:''}</span>`:'').join('')}</div>`;
+const arret='<button data-j="stop">Arrêter</button>';
+function jeu(){
+ const z=$('jeu'),n=J.noms.length;z.className=J.etape;z.style.cssText=couleurJ(J.j);
+ if(J.etape==='prep'){
+  z.innerHTML=`<h1>Choisir à plusieurs</h1><div class="card"><p>Passez-vous le téléphone. Chacun dit oui ou non aux mêmes films, puis l'appli révèle celui qui plaît le plus.</p>
+   <h3>Qui joue ?</h3>${J.noms.map((x,i)=>`<div class="nom" style="${couleurJ(i)}"><i class="pt"></i><input data-i="${i}" maxlength="14" autocomplete="off" enterkeyhint="done" aria-label="Prénom du joueur ${i+1}" placeholder="Joueur ${i+1}" value="${esc(x)}">${n>2?`<button data-j="moins" data-i="${i}" class="croix" aria-label="Retirer ${esc(nomJ(i))}">${CROIX}</button>`:''}</div>`).join('')}${n<TON.length?'<button data-j="plus">Ajouter une personne</button>':''}
+   <h3>Nombre de films</h3><div class="chips" role="group" aria-label="Nombre de films">${[5,10,15].map(x=>`<button data-j="n" data-n="${x}" aria-pressed="${x===J.n}">${x}</button>`).join('')}</div>
+   <h3>Films proposés</h3><div class="choix"><p id="jnb"></p><button data-j="filtres">Filtres</button></div><p id="jpeu" class="soft" hidden>Il faut au moins 3 films : enlève un filtre.</p></div>
+   <button id="jgo" data-j="go" class="main grand">Commencer</button>`;reserve();
+ }else if(J.etape==='passe'){
+  z.innerHTML=`<div class="card tour"><b aria-hidden="true">${esc([...nomJ(J.j)][0].toUpperCase())}</b><p class="t">${J.j?'Passe le téléphone à':'À toi de jouer,'}<br>${esc(nomJ(J.j))}</p><p class="soft">${J.films.length} films. Un seul coup de cœur par personne : il départage les égalités. Les autres, on ne regarde pas !</p><button data-j="moi" class="main grand">C'est moi</button></div><div class="qui"><span>${J.j+1} sur ${n}</span>${arret}</div>`;
+ }else if(J.etape==='vote'){
+  const f=BY[J.ordre[J.i]],coeur=Object.values(J.votes[J.j]).includes(2);
+  z.innerHTML=`<div class="qui"><i class="pt"></i><b>${esc(nomJ(J.j))}</b><span>${J.i+1} sur ${J.films.length}</span>${arret}</div><div class="pas" aria-hidden="true">${J.ordre.map((x,i)=>`<i class="${i<=J.i?'on':''}"></i>`).join('')}</div>
+   <div class="card jf" id="jcarte"><div class="jim">${imageJ(f)}</div><div class="jtx">${texteJ(f)}</div></div>
+   <div class="votes"><button data-j="non">Non</button><button data-j="coeur" class="coeur" aria-label="Coup de cœur${coeur?', déjà utilisé':''}"${coeur?' disabled':''}>${COEUR}</button><button data-j="oui" class="main">Oui</button></div>${J.i?'<button data-j="avant">Revenir au film d\'avant</button>':''}`;
+  chargeImg(BY[J.ordre[J.i+1]]);
+ }else if(J.etape==='pret'){
+  z.innerHTML=`<div class="card tour"><p class="t">Tout le monde a voté !</p><p class="soft">Rassemblez-vous autour de l'écran.</p><button data-j="revele" class="main grand">Révéler le film</button></div>`;chargeImg(J.top.f);
+ }else{
+  const t=J.top,r=J.rangs.slice(1).filter(x=>x.oui).slice(0,3),ex=J.rangs.filter(x=>x.oui===t.oui&&x.coeur===t.coeur).length;
+  z.innerHTML=t.oui?`<div class="card jf"><div class="jim" id="jim">${imageJ(t.f)}</div><div class="jtx" id="jres"><p class="ou">${t.oui===n?'Tout le monde a dit oui !':t.oui+' oui sur '+n+(ex>1?', choisi au hasard entre '+ex+' ex æquo':'')}</p>${texteJ(t.f)}${ouisJ(t)}</div></div>
+   <div id="jsuite" class="view"><button data-j="annonce" class="main grand">Voir la bande-annonce</button>${r.length?`<div class="card"><h2>Juste derrière</h2><div style="margin-top:12px">${r.map(x=>`<div class="row"><button class="mini" data-j="fiche" data-k="${x.f.k}" aria-label="Ouvrir ${esc(x.f.t)}">${art(x.f)}</button><div><b>${esc(x.f.t)}</b><small>${x.f.y}, ${hm(x.f.d)}</small></div><span>${x.oui} oui sur ${n}</span></div>`).join('')}</div></div>`:''}<button data-j="encore">Refaire une partie</button></div>`
+   :`<div class="card tour"><p class="t">Aucun oui !</p><p class="soft">Vous êtes difficiles. On essaie avec d'autres films ?</p><button data-j="go" class="main grand">Tirer d'autres films</button><button data-j="encore">Changer les réglages</button></div>`;
+  affiches();
+ }
+ ambiance();
+}
+const etapeJ=(e,sens=1)=>{J.etape=e;jeu();if(S.vue==='jeu')scrollTo(0,0);anime($('jeu'),[{opacity:0,transform:`translateX(${sens*30}px)`},{opacity:1,transform:'none'}],240)};
+function commence(){J.films=tirage();J.votes=J.noms.map(()=>({}));J.j=J.i=0;J.top=null;say('');chargeImg(J.films[0]);etapeJ('passe')}
+// Un vote : la carte part à gauche (non), à droite (oui) ou vers le haut (coup de cœur), puis le film suivant arrive.
+function vote(v,b){
+ if(J.occupe)return;J.occupe=true;J.votes[J.j][J.ordre[J.i]]=v;
+ if(v)eclat(b,v===2?'#ff7c9ccc':'#eaffd0');
+ const a=anime($('jcarte'),[{opacity:1,transform:'none'},{opacity:0,transform:v===2?'translateY(-70px) scale(1.04)':`translateX(${v?120:-120}px) rotate(${v?5:-5}deg)`}],v===2?300:190,{fill:'forwards',easing:'ease-in'});
+ setTimeout(()=>{
+  J.occupe=false;if(J.etape!=='vote')return;
+  if(++J.i<J.ordre.length){jeu();anime($('jcarte'),[{opacity:0,transform:'translateY(18px) scale(.97)'},{opacity:1,transform:'none'}],220);return}
+  if(++J.j<J.noms.length)return etapeJ('passe');
+  J.j=0;J.rangs=classement();J.top=J.rangs[0];etapeJ('pret');
+ },a?(v===2?300:190):0);
+}
+// Le résultat : compte à rebours sur l'image, puis le titre et les votes.
+async function revele(){
+ etapeJ('fin');const z=$('jim'),t=$('jres'),u=$('jsuite');if(!z||calme.matches)return;
+ t.style.visibility=u.style.visibility='hidden';
+ await amorce(z,'none');if(!t.isConnected)return;
+ t.style.visibility=u.style.visibility='';if(S.vue==='jeu')eclat(z,'#ffe7a3cc');cascade([...t.children,...u.children]);
+}
+$('jeu').oninput=e=>{const i=e.target.dataset.i;if(i!=null){J.noms[i]=e.target.value;gardeNoms()}};
+$('jeu').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();e.target.blur()}};
+$('jeu').onclick=e=>{
+ const b=e.target.closest('button'),a=b?.dataset.j;if(!a)return;
+ if(a==='plus'){J.noms.push('');gardeNoms();jeu();return $('jeu').querySelector(`input[data-i="${J.noms.length-1}"]`).focus()}
+ if(a==='moins'){J.noms.splice(b.dataset.i,1);gardeNoms();return jeu()}
+ if(a==='n'){J.n=+b.dataset.n;jeu();return $('jeu').querySelector(`[data-n="${J.n}"]`).focus({preventScroll:true})}
+ if(a==='filtres')return $('filtres').showModal();
+ if(a==='go')return commence();
+ if(a==='moi'){J.ordre=melange(J.films.map(f=>f.k));J.i=0;return etapeJ('vote')}
+ if(a==='non'||a==='oui'||a==='coeur')return vote({non:0,oui:1,coeur:2}[a],b);
+ if(a==='avant'){if(J.occupe)return;delete J.votes[J.j][J.ordre[--J.i]];jeu();return anime($('jcarte'),[{opacity:0,transform:'translateX(-40px)'},{opacity:1,transform:'none'}],200)}
+ if(a==='stop'){const av={etape:J.etape,j:J.j};J.j=0;etapeJ('prep',-1);const films=J.films;return say('Partie arrêtée',()=>{if(J.etape==='prep'&&J.films===films&&J.votes.length===J.noms.length){J.j=av.j;etapeJ(av.etape)}})}
+ if(a==='revele')return revele();
+ if(a==='encore')return etapeJ('prep',-1);
+ if(a==='fiche')return open_(BY[b.dataset.k]);
+ if(a==='annonce'){open_(J.top.f);return $('scene').querySelector('button')?.click()}
+};
 async function start(){
- S.vue=etat().vue;vue(S.vue);chips();
+ S.vue=etat().vue;vue(S.vue);chips();jeu();
  for(const x of ['plus','vu','autre'])$(x).disabled=true;
  $('scene').innerHTML=art({i:'popcorn',t:'x'});$('fiche').innerHTML='<p class="t">Chargement du catalogue</p>';
  try{await charge()}catch(e){
   $('fiche').innerHTML='<p class="t">Le catalogue ne se charge pas</p><p>Vérifie ta connexion, puis réessaie.</p><div class="l"><button id="retry" class="main">Réessayer</button></div>';
   $('retry').onclick=start;return}
  $('ncat').textContent=nombre(F.length)+' films';
- vue(S.vue);chips();cat();lists();$('autre').disabled=false;S.cur?show():next();entre(0);suite();
+ vue(S.vue);chips();cat();lists();jeu();$('autre').disabled=false;S.cur?show():next();entre(0);suite();
 }
 start();
 }

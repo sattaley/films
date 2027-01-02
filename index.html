@@ -195,7 +195,7 @@ summary::-webkit-details-marker{display:none}summary span{color:var(--lime)}
  <div class="card" id="credit">
   <h2>À propos</h2>
   <p class="soft" id="etat" style="margin:6px 0 12px"></p><button id="chg"></button>
-  <div style="margin-top:18px"><img src="https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="TMDB" onerror="this.remove()"><p class="soft">This product uses the TMDB API but is not endorsed or certified by TMDB. Les affiches, les bandes-annonces et une partie des résumés viennent de <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>. Les plateformes viennent de <a href="https://www.justwatch.com/fr" target="_blank" rel="noopener">JustWatch</a>.</p></div>
+  <div style="margin-top:18px"><img src="https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="TMDB" onerror="this.remove()"><p class="soft">Les visites sont comptées de façon anonyme avec <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>, sans cookies.</p><p class="soft">This product uses the TMDB API but is not endorsed or certified by TMDB. Les affiches, les bandes-annonces et une partie des résumés viennent de <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>. Les plateformes viennent de <a href="https://www.justwatch.com/fr" target="_blank" rel="noopener">JustWatch</a>.</p></div>
  </div>
 </section>
 
@@ -1124,6 +1124,14 @@ async function start(){
  vue(S.vue);chips();cat();lists();jeu();$('autre').disabled=false;S.cur?show():next();entre(0);N.auto=suite();repriseN();
 }
 start();
+// Compteur de visites (GoatCounter), sans cookies. On envoie seulement : la page, la largeur de l'écran et le site d'où vient la personne.
+// Pas le script tout fait de GoatCounter : il enverrait aussi la fin de l'adresse, donc le code des parties (?partie=...).
+function visite(){
+ if(location.hostname!=='sattaley.github.io'||navigator.webdriver)return;
+ const d=document.referrer,u='https://onregardequoila.goatcounter.com/count?'+new URLSearchParams({p:'/films/',t:'On regarde quoi',s:screen.width,r:d&&!d.startsWith(location.origin)?new URL(d).origin:'',rnd:Math.random().toString(36).slice(2,7)});
+ try{if(!navigator.sendBeacon?.(u))new Image().src=u}catch(e){}
+}
+visite();
 }
 </script>
 </body>

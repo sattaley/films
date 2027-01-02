@@ -27,6 +27,7 @@ Exercices prévus, du plus simple au plus dur :
 - Le dépôt est public. Ne jamais écrire la clé TMDB, un mot de passe ou une information personnelle dans un fichier, un commit ou une conversation. La clé est dans le secret GitHub `TMDB_KEY`.
 - Garder la mention de TMDB et de JustWatch dans l'appli : c'est une condition d'utilisation. L'usage doit rester non commercial (ni pub, ni paiement).
 - L'adresse de la base Firebase (`BASE` dans `index.html`) est publique, c'est normal : ce sont les règles de `firebase-regles.json` qui protègent la base. Si on change ce fichier, il faut aussi recopier les règles dans la console Firebase (Realtime Database, onglet Règles). Ne jamais mettre de clé privée ou de compte de service dans le dépôt. Rester sur l'offre gratuite Spark.
+- Compteur de visites : `visite()` dans `index.html`, statistiques sur https://onregardequoila.goatcounter.com. Ne pas le remplacer par le script standard `count.js`, qui enverrait le code des parties. Garder la phrase dans « À propos ».
 - Ne pas modifier à la main `images.json`, `plateformes.json` et `auto.json` : le script de nuit les réécrit.
 
 ## Fichiers
